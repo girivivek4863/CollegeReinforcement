@@ -35,7 +35,7 @@ public class RegisterServlet extends HttpServlet {
 
             // 1. Photo nikal kar Cloudinary par bhejo
             Part part = request.getPart("idCard");
-            String idCardUrl = com.college.utils.CloudinaryHelper.uploadImage(part);
+            String idCardUrl = com.college.utils.CloudinaryHelper.uploadFile(part);
 
             // Agar upload fail ho gaya toh user ko wapas bhejo
             if(idCardUrl == null) {

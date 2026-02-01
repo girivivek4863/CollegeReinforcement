@@ -245,7 +245,7 @@
                                         String activeClass = (i == 1) ? "active" : "";
                                 %>
                                     <div class="carousel-item <%= activeClass %>" data-bs-interval="4000">
-                                        <img src="images/<%= m.get("image") %>" class="d-block w-100" alt="<%= m.get("title") %>">
+                                        <img src="<%= m.get("image_name") %>" class="d-block w-100" alt="<%= m.get("title") %>">
                                         <div class="carousel-caption d-none d-md-block">
                                             <h5><%= m.get("title") %></h5>
                                             <p><%= m.get("subtitle") %></p>

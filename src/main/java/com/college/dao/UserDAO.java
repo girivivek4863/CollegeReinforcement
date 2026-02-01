@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.college.model.Announcement;
 import com.college.model.User;
 
 public class UserDAO {
@@ -90,7 +91,11 @@ public class UserDAO {
                 Map<String, String> map = new HashMap<>();
                 map.put("title", rs.getString("title"));
                 map.put("subtitle", rs.getString("subtitle"));
-                map.put("image", rs.getString("image_name"));
+                
+                // --- FIX IS HERE ---
+                // Pehle yahan "image" tha, ab "image_name" kar diya hai taaki JSP se match kare
+                map.put("image_name", rs.getString("image_name")); 
+                
                 list.add(map);
             }
         } catch (Exception e) {
@@ -99,31 +104,10 @@ public class UserDAO {
         return list;
     }
     
- // Admin Announcement Add karne ke liye
-    public boolean addAnnouncement(String title, String subtitle, String imageName) {
-        boolean f = false;
-        try {
-            String sql = "INSERT INTO announcements (title, subtitle, image_name) VALUES (?, ?, ?)";
-            java.sql.PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, title);
-            ps.setString(2, subtitle);
-            ps.setString(3, imageName);
-
-            int i = ps.executeUpdate();
-            if (i == 1) {
-                f = true;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return f;
-    }
-    
+ 
     public List<Map<String, String>> getPendingUsers() {
         List<Map<String, String>> list = new ArrayList<>();
         try {
-            // Galti yahan thi: "...WHERE status = 'pending'"
-            // Corrected Query:
             String sql = "SELECT * FROM users WHERE account_status = 'PENDING'";
             
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -134,7 +118,7 @@ public class UserDAO {
                 map.put("full_name", rs.getString("full_name"));
                 map.put("email", rs.getString("email"));
                 map.put("course", rs.getString("course"));
-                map.put("year", String.valueOf(rs.getInt("year"))); // getInt ko String mein badlo
+                map.put("year", String.valueOf(rs.getInt("year"))); 
                 map.put("mobile_no", rs.getString("mobile_no"));
                 map.put("roll_number", rs.getString("roll_number"));
                 map.put("username", rs.getString("username"));
@@ -150,12 +134,10 @@ public class UserDAO {
 
     
     
- // User ka status update karne ke liye (Approve/Reject)
+    // User ka status update karne ke liye (Approve/Reject)
     public boolean updateUserStatus(int id, String status) {
         boolean f = false;
         try {
-            // Galti yahan thi: "UPDATE users SET status=?..."
-            // Corrected Query:
             String query = "UPDATE users SET account_status=? WHERE id=?"; 
             
             PreparedStatement ps = this.conn.prepareStatement(query);
@@ -172,7 +154,7 @@ public class UserDAO {
         return f;
     }
 
-    // User ka Email nikaalne ke liye (Notification bhejne ke liye ID se Email chahiye hoga)
+    // User ka Email nikaalne ke liye
     public String getUserEmailById(int id) {
         String email = null;
         try {
@@ -188,4 +170,75 @@ public class UserDAO {
         }
         return email;
     }
+    
+    // 1. Add Announcement
+    public boolean addAnnouncement(String title, String subtitle, String imageUrl) {
+        boolean f = false;
+        try {
+            String sql = "INSERT INTO announcements(title, subtitle, image_name) VALUES(?,?,?)";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, title);
+            ps.setString(2, subtitle);
+            ps.setString(3, imageUrl);
+            
+            int i = ps.executeUpdate();
+            if (i == 1) f = true;
+        } catch (Exception e) { e.printStackTrace(); }
+        return f;
+    }
+
+    // 2. Get All Announcements (List dikhane ke liye)
+    public List<Announcement> getAllAnnouncements() {
+        List<Announcement> list = new ArrayList<>();
+        Announcement a = null;
+        try {
+            String sql = "SELECT * FROM announcements ORDER BY id DESC";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                a = new Announcement();
+             
+                a.setId(rs.getInt("id"));
+                a.setTitle(rs.getString("title"));
+                a.setSubtitle(rs.getString("subtitle"));
+                a.setImageName(rs.getString("image_name")); // Ab ye pakka image hi uthayega
+                list.add(a);
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return list;
+    }
+
+    // 3. Delete Announcement
+    public boolean deleteAnnouncement(int id) {
+        boolean f = false;
+        try {
+            String sql = "DELETE FROM announcements WHERE id=?";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, id);
+            
+            int i = ps.executeUpdate();
+            if (i == 1) f = true;
+        } catch (Exception e) { e.printStackTrace(); }
+        return f;
+    }
+    
+ // 4. Update Announcement
+    public boolean updateAnnouncement(Announcement a) {
+        boolean f = false;
+        try {
+            String sql = "UPDATE announcements SET title=?, subtitle=?, image_name=? WHERE id=?";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, a.getTitle());
+            ps.setString(2, a.getSubtitle());
+            ps.setString(3, a.getImageName());
+            ps.setInt(4, a.getId());
+            
+            int i = ps.executeUpdate();
+            if (i == 1) f = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return f;
+    }
+    
 }

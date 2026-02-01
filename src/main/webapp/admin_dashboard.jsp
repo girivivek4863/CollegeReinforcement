@@ -3,6 +3,8 @@
 <%@ page import="com.college.dao.DBConnection" %>
 <%@ page import="java.util.*" %>
 
+<%@ page import="com.college.model.Announcement" %>
+
 <%
     if(session.getAttribute("adminObj") == null) {
         response.sendRedirect("admin_login.jsp");
@@ -321,12 +323,64 @@
                     </div>
                     <div class="mb-4">
                         <label class="form-label fw-bold small text-muted">POSTER IMAGE</label>
-                        <input type="file" name="img" class="form-control" required>
+                        <input type="file" name="image" class="form-control" required>
                         <div class="form-text">Recommended Size: 850x280px</div>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Publish Now</button>
                 </form>
             </div>
+        </div>
+        
+        <hr class="my-5"> <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold m-0 text-secondary">Live Announcements</h5>
+            <span class="badge bg-primary">Visible to Students</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Poster Preview</th>
+                        <th>Title & Subtitle</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% 
+                    UserDAO daoAnn = new UserDAO(DBConnection.getConnection());
+                    List<Announcement> list = daoAnn.getAllAnnouncements();
+                    if(list != null && !list.isEmpty()) {
+                        for(Announcement a : list) {
+                    %>
+                    <tr>
+                        <td style="width: 150px;">
+                            <img src="<%= a.getImageName() %>" class="rounded shadow-sm" style="width: 120px; height: 70px; object-fit: cover;">
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark"><%= a.getTitle() %></div>
+                            <div class="small text-muted"><%= a.getSubtitle() != null ? a.getSubtitle() : "" %></div>
+                        </td>
+                        
+                        <td class="text-end">
+						    <a href="#" class="btn btn-primary btn-sm px-3 me-2" 
+						       onclick="openEditAnnouncementModal('<%= a.getId() %>', '<%= a.getTitle() %>', '<%= a.getSubtitle() %>', '<%= a.getImageName() %>')">
+						       <i class="fas fa-edit me-1"></i> Edit
+						    </a>
+						    <a href="DeleteAnnouncementServlet?id=<%= a.getId() %>" class="btn btn-danger btn-sm px-3" ... >
+						       <i class="fas fa-trash-alt me-1"></i> Delete
+						    </a>
+						</td>
+                    </tr>
+                    <% 
+                        } 
+                    } else {
+                    %>
+                    <tr>
+                        <td colspan="3" class="text-center py-4 text-muted">No live announcements.</td>
+                    </tr>
+                    <% } %>
+                </tbody>
+            </table>
         </div>
     </div>
 
@@ -424,6 +478,66 @@ console.log("Loading Cloud Image: " + idCardImg);
         // Modal Show karna
         var myModal = new bootstrap.Modal(document.getElementById('verifyModal'));
         myModal.show();
+    }
+</script>
+
+<div class="modal fade" id="editAnnouncementModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Edit Announcement</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="UpdateAnnouncementServlet" method="post" enctype="multipart/form-data">
+                    
+                    <input type="hidden" name="id" id="edit_id">
+                    <input type="hidden" name="old_image" id="edit_old_image">
+
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" name="title" id="edit_title" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Subtitle</label>
+                        <textarea name="subtitle" id="edit_subtitle" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Current Image</label> <br>
+                        <img id="preview_img" src="" width="100%" height="150px" style="object-fit: cover; border-radius: 5px;" class="mb-2">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Change Image (Optional)</label>
+                        <input type="file" name="image" class="form-control">
+                        <small class="text-muted">Leave empty to keep the current image.</small>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary w-100">Update Now</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Existing functions...
+
+    // NEW FUNCTION: Edit Modal Open karne ke liye
+    function openEditAnnouncementModal(id, title, subtitle, image) {
+        document.getElementById('edit_id').value = id;
+        document.getElementById('edit_title').value = title;
+        document.getElementById('edit_subtitle').value = subtitle;
+        document.getElementById('edit_old_image').value = image;
+        document.getElementById('preview_img').src = image;
+
+        // Modal show karo
+        var editModal = new bootstrap.Modal(document.getElementById('editAnnouncementModal'));
+        editModal.show();
     }
 </script>
 
