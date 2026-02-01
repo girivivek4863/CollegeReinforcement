@@ -1,5 +1,21 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="com.college.model.User" %>
+
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.college.model.User" %>
+<%
+    // Session se user nikalo
+    User userCheck = (User) session.getAttribute("userObj");
+
+    // "GATEKEEPER LOGIC"
+    // Agar user login NAHI hai (null), toh turant Login page par bhejo
+    if (userCheck == null) {
+        response.sendRedirect("login.jsp");
+        return; // Yahi ruk jao, aage ka page mat dikhao
+    }
+    // Agar login hai, toh neeche ka HTML chalne do (Dashboard dikhao)
+%>
+
 <!DOCTYPE html>
 <html>
 <head>
