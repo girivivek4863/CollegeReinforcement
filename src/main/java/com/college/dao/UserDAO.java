@@ -1,0 +1,191 @@
+package com.college.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.college.model.User;
+
+public class UserDAO {
+    
+    private Connection conn;
+
+    public UserDAO(Connection conn) {
+        this.conn = conn;
+    }
+
+    // 1. Register User
+    public boolean registerUser(User user) {
+        boolean f = false;
+        try {
+            String sql = "INSERT INTO users(full_name, email, username, mobile_no, password, role, roll_number, course, year, id_card_image, account_status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, user.getFullName());
+            ps.setString(2, user.getEmail());
+            ps.setString(3, user.getUsername());
+            ps.setString(4, user.getMobileNo());
+            ps.setString(5, user.getPassword());
+            ps.setString(6, "STUDENT");
+            ps.setString(7, user.getRollNumber());
+            ps.setString(8, user.getCourse());
+            ps.setInt(9, user.getYear());
+            ps.setString(10, user.getIdCardImage());
+            ps.setString(11, "PENDING");
+
+            int i = ps.executeUpdate();
+            if (i == 1) {
+                f = true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return f;
+    }
+
+    // 2. Login User
+    public User loginUser(String emailOrUser, String password) {
+        User user = null;
+        try {
+            String sql = "SELECT * FROM users WHERE (email=? OR username=?) AND password=?";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, emailOrUser);
+            ps.setString(2, emailOrUser);
+            ps.setString(3, password);
+
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                user = new User();
+                user.setId(rs.getInt("id"));
+                user.setFullName(rs.getString("full_name"));
+                user.setEmail(rs.getString("email"));
+                user.setUsername(rs.getString("username"));
+                user.setMobileNo(rs.getString("mobile_no"));
+                user.setPassword(rs.getString("password"));
+                user.setRole(rs.getString("role"));
+                user.setRollNumber(rs.getString("roll_number"));
+                user.setCourse(rs.getString("course"));
+                user.setYear(rs.getInt("year"));
+                user.setAccountStatus(rs.getString("account_status"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return user;
+    }
+
+    // 3. Get Announcements (For Registration Page Slider)
+    public List<Map<String, String>> getAnnouncements() {
+        List<Map<String, String>> list = new ArrayList<>();
+        try {
+            String sql = "SELECT * FROM announcements ORDER BY id DESC";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            
+            while(rs.next()) {
+                Map<String, String> map = new HashMap<>();
+                map.put("title", rs.getString("title"));
+                map.put("subtitle", rs.getString("subtitle"));
+                map.put("image", rs.getString("image_name"));
+                list.add(map);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+    
+ // Admin Announcement Add karne ke liye
+    public boolean addAnnouncement(String title, String subtitle, String imageName) {
+        boolean f = false;
+        try {
+            String sql = "INSERT INTO announcements (title, subtitle, image_name) VALUES (?, ?, ?)";
+            java.sql.PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, title);
+            ps.setString(2, subtitle);
+            ps.setString(3, imageName);
+
+            int i = ps.executeUpdate();
+            if (i == 1) {
+                f = true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return f;
+    }
+    
+    public List<Map<String, String>> getPendingUsers() {
+        List<Map<String, String>> list = new ArrayList<>();
+        try {
+            // Galti yahan thi: "...WHERE status = 'pending'"
+            // Corrected Query:
+            String sql = "SELECT * FROM users WHERE account_status = 'PENDING'";
+            
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Map<String, String> map = new HashMap<>();
+                map.put("id", String.valueOf(rs.getInt("id")));
+                map.put("full_name", rs.getString("full_name"));
+                map.put("email", rs.getString("email"));
+                map.put("course", rs.getString("course"));
+                map.put("year", String.valueOf(rs.getInt("year"))); // getInt ko String mein badlo
+                map.put("mobile_no", rs.getString("mobile_no"));
+                map.put("roll_number", rs.getString("roll_number"));
+                map.put("username", rs.getString("username"));
+                map.put("id_card", rs.getString("id_card_image"));
+                
+                list.add(map);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    
+    
+ // User ka status update karne ke liye (Approve/Reject)
+    public boolean updateUserStatus(int id, String status) {
+        boolean f = false;
+        try {
+            // Galti yahan thi: "UPDATE users SET status=?..."
+            // Corrected Query:
+            String query = "UPDATE users SET account_status=? WHERE id=?"; 
+            
+            PreparedStatement ps = this.conn.prepareStatement(query);
+            ps.setString(1, status);
+            ps.setInt(2, id);
+            
+            int i = ps.executeUpdate();
+            if (i == 1) {
+                f = true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return f;
+    }
+
+    // User ka Email nikaalne ke liye (Notification bhejne ke liye ID se Email chahiye hoga)
+    public String getUserEmailById(int id) {
+        String email = null;
+        try {
+            String query = "SELECT email FROM users WHERE id=?";
+            PreparedStatement ps = this.conn.prepareStatement(query);
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()){
+                email = rs.getString("email");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return email;
+    }
+}
