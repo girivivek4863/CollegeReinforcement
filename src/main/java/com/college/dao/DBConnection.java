@@ -23,8 +23,8 @@ public class DBConnection {
             // Local Fallback (Jab laptop par chalaye)
             if (dbUrl == null) {
                 dbUrl = "jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/college_reinforcement?sslMode=VERIFY_IDENTITY&tls=true";
-                dbUser = "Tera_TiDB_Username"; // Apna TiDB username daal
-                dbPassword = "Tera_TiDB_Password"; // Apna TiDB password daal
+                dbUser = "3eMLvrt7NMcr7hs.root"; // Apna TiDB username daal
+                dbPassword = "F9US0EffLzMvzPU1"; // Apna TiDB password daal
             }
 
             conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword);
