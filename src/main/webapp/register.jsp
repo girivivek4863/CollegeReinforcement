@@ -20,22 +20,15 @@
         --dark-text: #222222;
     }
 
-    /* NEW: Transition Animation Definition */
+    /* Animation Definition */
     @keyframes slideUpFadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(50px); /* Start slightly down */
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0); /* End in position */
-        }
+        from { opacity: 0; transform: translateY(50px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
     body {
         font-family: 'Poppins', sans-serif;
-        height: 100vh;
-        overflow: hidden;
+        min-height: 100vh;
         background: linear-gradient(to bottom, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.8) 30%, rgba(255, 255, 255, 0) 100%), 
                     url('images/college_bg.jpg');
         background-size: cover;
@@ -43,29 +36,32 @@
         background-attachment: fixed;
     }
 
-    /* --- LEFT SIDE --- */
-    .left-panel {
-        background: transparent;
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 40px;
+    /* --- LOGO --- */
+    .college-logo-top-left {
+        width: 220px;
+        z-index: 10;
+        display: block;
+        margin: 20px auto 10px auto;
         position: relative;
     }
 
-    .college-logo-top-left {
-        position: absolute;
-        top: 30px;
-        left: 50px;
-        width: 220px; /* UPDATED: Standard Size matched with Login Page */
-        z-index: 10;
+    /* --- LEFT PANEL (Announcements) --- */
+    .left-panel {
+        background: transparent;
+        height: auto; 
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 40px 20px 80px 20px;
+        position: relative;
+        text-align: center;
     }
 
     .left-panel h2 {
         color: var(--secondary-color);
         font-weight: 800;
         text-shadow: 0px 0px 20px rgba(255, 255, 255, 0.8);
+        font-size: 2rem;
     }
     
     .left-panel p {
@@ -74,66 +70,46 @@
         text-shadow: 0px 0px 10px rgba(255, 255, 255, 0.8);
     }
 
-    /* Carousel Styling */
+    /* --- CAROUSEL STYLING (Restored Logic) --- */
     .announcement-carousel {
-        max-width: 75%;
-        margin-top: 80px; 
-        box-shadow: 0 25px 50px rgba(0,0,0,0.5); 
+        max-width: 95%; 
+        margin: 30px auto 0 auto; 
+        box-shadow: 0 15px 30px rgba(0,0,0,0.5); 
         border-radius: 15px; 
-    }
-    
-    /* --- FIXED OUTER BOX STYLING (23cm x 7.5cm approx) --- */
-    .announcement-carousel {
-        /* Screen par relative size maintain karne ke liye */
-        max-width: 75%; 
-        margin-top: 80px; 
-        /* Depth Shadow */
-        box-shadow: 0 25px 50px rgba(0,0,0,0.5); 
-        border-radius: 15px; 
-        /* Isse ensure hoga ki slider ka container fixed rahe */
         overflow: hidden; 
     }
 
     .carousel-item {
-        /* FIXED HEIGHT: 7.5cm is approx 285px on standard screens */
-        height: 285px; 
-        background-color: #000; /* Fallback color */
+        height: 250px; /* Mobile height */
+        background-color: #000;
     }
 
     .carousel-item img {
         border-radius: 15px;
-        height: 100%; /* Parent ki fixed height le lega (285px) */
+        height: 100%;
         width: 100%;
-        /* CRITICAL: Image ko stretch nahi hone dega, crop karke fit karega */
         object-fit: cover; 
         object-position: center;
     }
 
-    /* --- DYNAMIC INNER WHITE BOX (WIDTH FIRST LOGIC) --- */
+    /* Dynamic Inner Box - Fixed for Mobile & Desktop */
     .carousel-caption {
         position: absolute;
-        bottom: 15px;
+        bottom: 10px;
         left: 50%;
         transform: translateX(-50%);
         
-        /* MAGIC FIX: 'max-content' bolta hai: "Jitni text ki chaudai hai, utna fail jao" */
-        width: max-content;   
+        /* Auto width logic */
+        width: max-content;    
+        max-width: 90%; /* Prevent overflow on small screens */      
         
-        /* Lekin 90% se zyada mat failna taaki image se bahar na nikle */
-        max-width: 90%;       
-        
-        /* TRANSPARENCY FIX: 0.92 se kam karke 0.75 kiya (Zyada see-through) */
         background: rgba(255, 255, 255, 0.75); 
-        
-        /* Styling */
-        padding: 10px 30px;   /* Side padding badha di taaki text chipke nahi */
+        padding: 8px 20px;    
         border-radius: 12px;
         box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         
-        /* Text Alignment */
         color: var(--dark-text);
         text-align: center;
-        
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -141,28 +117,29 @@
     }
     
     .carousel-caption h5 {
-        font-size: 1.1rem;
+        font-size: 1rem;
         margin-bottom: 2px;
         font-weight: 800;
         color: var(--primary-color);
-        white-space: nowrap; /* Title ko zabardasti ek line mein rakhega (jab tak jagah hai) */
+        white-space: normal; /* Allow wrap on mobile */
     }
     
     .carousel-caption p {
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         margin-bottom: 0;
         font-weight: 600;
-        line-height: 1.3;
+        line-height: 1.2;
+        display: block; /* Ensure visibility */
     }
 
-    /* --- RIGHT SIDE: FORM --- */
+    /* --- RIGHT PANEL (Form) --- */
     .right-panel {
-        height: 100vh;
+        height: auto; 
         display: flex;
         align-items: center;
         justify-content: center;
         background: transparent;
-        padding: 0px 20px;
+        padding: 10px 20px;
     }
 
     .register-card {
@@ -172,7 +149,6 @@
         background: rgba(255, 255, 255, 1);
         border-radius: 20px;
         box-shadow: 0 15px 40px rgba(0,0,0,0.2);
-        /* NEW: Apply the animation */
         animation: slideUpFadeIn 0.6s ease-out forwards;
     }
 
@@ -190,13 +166,13 @@
         text-align: center;
     }
 
-    /* Compact Inputs */
+    /* --- RESTORED FORM ELEMENTS STYLING (High Quality) --- */
     .form-control, .form-select {
         border-radius: 6px;
         border: 1px solid #e0e0e0;
         padding: 7px 12px;
         font-size: 0.9rem;
-        background-color: #f8f9fa;
+        background-color: #f8f9fa; /* That subtle gray look */
     }
     .form-label { margin-bottom: 2px; font-size: 0.85rem; font-weight: 500; }
     
@@ -218,6 +194,50 @@
         transition: 0.3s;
     }
     .btn-register:hover { background: #a01830; transform: translateY(-2px); }
+
+    /* --- DESKTOP SPECIFIC OVERRIDES (Large Screens >= 992px) --- */
+    @media (min-width: 992px) {
+        body {
+            overflow: hidden; 
+            height: 100vh;
+        }
+        
+        .college-logo-top-left {
+            position: absolute;
+            top: 30px;
+            left: 50px;
+            margin: 0;
+        }
+
+        .left-panel {
+            height: 100vh;
+            padding: 40px;
+            text-align: left;
+            justify-content: center;
+        }
+
+        .left-panel h2 { font-size: 3rem; }
+
+        .announcement-carousel {
+            max-width: 75%;
+            margin-top: 80px; 
+            margin-left: 0;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5); 
+        }
+        
+        .carousel-item { height: 285px; }
+        
+        /* Slight Font bump on Desktop */
+        .carousel-caption h5 { font-size: 1.1rem; white-space: nowrap; }
+        .carousel-caption p { font-size: 0.9rem; }
+
+        .right-panel {
+            height: 100vh; 
+            padding: 0px 20px;
+        }
+
+        .register-card { margin-top: 0; }
+    }
 </style>
 </head>
 <body>
@@ -227,46 +247,57 @@
 <div class="container-fluid p-0">
     <div class="row g-0">
         
-        <div class="col-lg-7 d-none d-lg-flex left-panel">
+        <div class="col-lg-7 col-12 left-panel order-2 order-lg-1">
             <div class="container">
-                <div class="row">
+                <div class="row justify-content-center justify-content-lg-start">
                     <div class="col-md-11">
                         <h2 class="display-5">Welcome to <br>Student Portal</h2>
-                        <p class="mb-5 opacity-75 fw-medium">Access your academic records, library, and campus updates in one place.</p>
+                        <p class="mb-lg-5 mb-3 opacity-75 fw-medium">Access your academic records, library, and campus updates in one place.</p>
                         
                         <div id="carouselExampleAutopmn" class="carousel slide announcement-carousel" data-bs-ride="carousel">
                             <div class="carousel-inner" style="border-radius: 15px;">
                                 <% 
-                                    UserDAO dao = new UserDAO(DBConnection.getConnection());
-                                    List<Map<String, String>> list = dao.getAnnouncements();
-                                    int i = 0;
-                                    for(Map<String, String> m : list) {
-                                        i++;
-                                        String activeClass = (i == 1) ? "active" : "";
+                                    try {
+                                        UserDAO dao = new UserDAO(DBConnection.getConnection());
+                                        List<Map<String, String>> list = dao.getAnnouncements();
+                                        if(list != null && !list.isEmpty()){
+                                            int i = 0;
+                                            for(Map<String, String> m : list) {
+                                                i++;
+                                                String activeClass = (i == 1) ? "active" : "";
                                 %>
                                     <div class="carousel-item <%= activeClass %>" data-bs-interval="4000">
                                         <img src="<%= m.get("image_name") %>" class="d-block w-100" alt="<%= m.get("title") %>">
-                                        <div class="carousel-caption d-none d-md-block">
+                                        <div class="carousel-caption">
                                             <h5><%= m.get("title") %></h5>
                                             <p><%= m.get("subtitle") %></p>
                                         </div>
                                     </div>
-                                <% } %>
-                                <% if(i == 0) { %>
+                                <% 
+                                            }
+                                        } else { 
+                                %>
                                     <div class="carousel-item active">
                                         <img src="images/college_bg.jpg" class="d-block w-100" alt="Default">
                                         <div class="carousel-caption">
-                                            <h5>Welcome to College</h5>
-                                            <p>No announcements yet.</p>
+                                            <h5>Welcome</h5>
+                                            <p>No announcements.</p>
                                         </div>
+                                    </div>
+                                <% 
+                                        }
+                                    } catch(Exception e) {
+                                %>
+                                    <div class="carousel-item active">
+                                        <img src="images/college_bg.jpg" class="d-block w-100" alt="Error">
                                     </div>
                                 <% } %>
                             </div>
                             <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutopmn" data-bs-slide="prev">
-                                <span class="carousel-control-prev-icon" style="filter: invert(1);"></span>
+                                <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: invert(1);"></span>
                             </button>
                             <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleAutopmn" data-bs-slide="next">
-                                <span class="carousel-control-next-icon" style="filter: invert(1);"></span>
+                                <span class="carousel-control-next-icon" aria-hidden="true" style="filter: invert(1);"></span>
                             </button>
                         </div>
 
@@ -275,7 +306,7 @@
             </div>
         </div>
 
-        <div class="col-lg-5 right-panel">
+        <div class="col-lg-5 col-12 right-panel order-1 order-lg-2">
             <div class="register-card">
                 
                 <h3 class="form-heading">Create Account</h3>
@@ -303,16 +334,16 @@
                             <label class="form-label text-muted">Email Address</label>
                             <input type="email" name="email" class="form-control" placeholder="student@gehu.ac.in" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-12">
                             <label class="form-label text-muted">Mobile Number</label>
                             <input type="text" id="mobile" name="mobileNo" class="form-control" placeholder="98765XXXXX" pattern="[0-9]{10}" required>
                             <small id="mobileError" class="text-danger" style="display:none; font-size: 0.7rem;">Invaild Number</small>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-12">
                             <label class="form-label text-muted">Roll No.</label>
                             <input type="text" name="rollNumber" class="form-control" placeholder="24011XXX" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-6">
                             <label class="form-label text-muted">Course</label>
                             <select name="course" class="form-select" required>
                                 <option value="" selected disabled>Select...</option>
@@ -323,7 +354,7 @@
                                 <option value="MCA">MCA</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-6">
                             <label class="form-label text-muted">Year</label>
                             <select name="year" class="form-select" required>
                                 <option value="" selected disabled>Select...</option>
@@ -333,11 +364,11 @@
                                 <option value="4">4th</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-12">
                             <label class="form-label text-muted">Username</label>
                             <input type="text" name="username" class="form-control" placeholder="user123" pattern="[a-zA-Z0-9]+" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-12">
                             <label class="form-label text-muted">Password</label>
                             <input type="password" name="password" class="form-control" placeholder="******" required>
                         </div>
