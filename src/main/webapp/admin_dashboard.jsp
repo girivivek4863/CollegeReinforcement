@@ -2,8 +2,9 @@
 <%@ page import="com.college.dao.UserDAO" %>
 <%@ page import="com.college.dao.DBConnection" %>
 <%@ page import="java.util.*" %>
-
 <%@ page import="com.college.model.Announcement" %>
+<%@ page import="com.college.model.Timetable" %>
+<%@ page import="com.college.dao.TimetableDAO" %>
 
 <%
     if(session.getAttribute("adminObj") == null) {
@@ -156,7 +157,7 @@
     }
     .id-card-img {
         max-width: 100%;
-        max-height: 300px; /* Limit height so modal doesn't get too long */
+        max-height: 300px;
         border-radius: 8px;
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
@@ -166,13 +167,12 @@
         background: #f9fafb;
         display: flex;
         gap: 10px;
-        justify-content: center; /* Center buttons */
+        justify-content: center;
         border-top: 1px solid #eee;
     }
     
-    .btn-action-approve {
+    .btn-action-approve, .btn-action-reject {
         flex: 1;
-        background-color: #16a34a;
         color: white;
         border: none;
         padding: 12px;
@@ -181,30 +181,39 @@
         text-decoration: none;
         text-align: center;
     }
-    .btn-action-reject {
-        flex: 1;
-        background-color: #dc2626;
-        color: white;
-        border: none;
-        padding: 12px;
-        border-radius: 8px;
-        font-weight: 600;
-        text-decoration: none;
-        text-align: center;
-    }
+    .btn-action-approve { background-color: #16a34a; }
+    .btn-action-reject { background-color: #dc2626; }
     .btn-action-approve:hover { background-color: #15803d; color: white; }
     .btn-action-reject:hover { background-color: #b91c1c; color: white; }
 
+    /* All Users Tab Styling */
+    .nav-tabs .nav-link { color: #4b5563; font-weight: 500; border: none; border-bottom: 3px solid transparent; }
+    .nav-tabs .nav-link.active { border-color: var(--sidebar-bg); color: var(--sidebar-bg); background: transparent; }
+    .user-detail-table th { background-color: #f8fafc; font-size: 0.85rem; color: #475569; }
+    .user-detail-table td { font-size: 0.9rem; }
 </style>
 </head>
 <body>
+
+<%
+    UserDAO dao = new UserDAO(DBConnection.getConnection());
+    List<Map<String, String>> pendingList = dao.getPendingUsers();
+    List<Map<String, String>> activeList = dao.getActiveUsers(); 
+    List<Map<String, String>> rejectedList = dao.getRejectedUsers();
+%>
 
 <nav class="sidebar">
     <div class="brand-logo">GEHU ADMIN</div>
     
     <div class="nav-links">
-        <a class="nav-link active" onclick="showSection('requests', this)">
+        <a class="nav-link active" onclick="showSection('admin-main', this)">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+        <a class="nav-link" onclick="showSection('requests', this)">
             <i class="fas fa-user-clock"></i> Pending Requests
+        </a>
+        <a class="nav-link" onclick="showSection('all-users', this)">
+            <i class="fas fa-users"></i> All Users
         </a>
         <a class="nav-link" onclick="showSection('announcements', this)">
             <i class="fas fa-bullhorn"></i> Announcements
@@ -240,7 +249,84 @@
     <% session.removeAttribute("failedMsg"); } %>
 
 
-    <div id="requests" class="card-box active-section">
+    <div id="admin-main" class="card-box active-section">
+        <h5 class="fw-bold mb-4 text-secondary">Manage Student Time Table</h5>
+
+        <div class="border p-4 rounded bg-white shadow-sm mb-5">
+            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-plus-circle me-2"></i>Add Class Schedule</h6>
+            <form action="AddTimeTableServlet" method="post" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted">Day of Week</label>
+                    <select name="dayOfWeek" class="form-select" required>
+                        <option value="" disabled selected>Select Day</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold text-muted">Start Time</label>
+                    <input type="text" name="startTime" class="form-control" placeholder="09:00" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold text-muted">Subject Name</label>
+                    <input type="text" name="subjectName" class="form-control" placeholder="Operating Systems" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted">Class/Location</label>
+                    <input type="text" name="location" class="form-control" placeholder="Lab 3" required>
+                </div>
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Add to Time Table</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold m-0 text-secondary">Current Time Table Records</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Time</th>
+                        <th>Subject</th>
+                        <th>Location</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <%
+                        TimetableDAO ttDao = new TimetableDAO(DBConnection.getConnection());
+                        List<Timetable> ttList = ttDao.getAllTimetableEntries();
+                        if(ttList != null && !ttList.isEmpty()) {
+                            for(Timetable t : ttList) {
+                    %>
+                    <tr>
+                        <td class="fw-bold text-dark"><%= t.getDayOfWeek() %></td>
+                        <td class="fw-bold text-danger"><%= t.getStartTime() %></td>
+                        <td class="fw-bold"><%= t.getSubjectName() %></td>
+                        <td class="small text-muted"><%= t.getLocation() %></td>
+                        <td class="text-end">
+                            <a href="DeleteTimeTableServlet?id=<%= t.getId() %>" class="btn btn-danger btn-sm px-3">
+                                <i class="fas fa-trash-alt"></i> Delete
+                            </a>
+                        </td>
+                    </tr>
+                    <%      }
+                        } else { %>
+                    <tr><td colspan="5" class="text-center py-4 text-muted">No timetable entries found.</td></tr>
+                    <%  } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="requests" class="card-box">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h5 class="fw-bold m-0 text-secondary">New Student Registrations</h5>
         </div>
@@ -256,12 +342,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <%
-                        UserDAO dao = new UserDAO(DBConnection.getConnection());
-                        List<Map<String, String>> pendingList = dao.getPendingUsers();
-                        
-                        if(pendingList.isEmpty()) {
-                    %>
+                    <% if(pendingList.isEmpty()) { %>
                         <tr><td colspan="4" class="text-center py-5 text-muted">No pending requests found.</td></tr>
                     <% } else { 
                         for(Map<String, String> u : pendingList) {
@@ -307,6 +388,115 @@
         </div>
     </div>
 
+    <div id="all-users" class="card-box">
+        <h5 class="fw-bold mb-4 text-secondary">All Registered Users Database</h5>
+        
+        <ul class="nav nav-tabs mb-4" id="userTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="approved-tab" data-bs-toggle="tab" data-bs-target="#approved-users" type="button" role="tab">
+                    <i class="fas fa-check-circle text-success me-1"></i> Approved (<%= activeList != null ? activeList.size() : 0 %>)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-users" type="button" role="tab">
+                    <i class="fas fa-clock text-warning me-1"></i> Yet to Approve (<%= pendingList != null ? pendingList.size() : 0 %>)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-users" type="button" role="tab">
+                    <i class="fas fa-times-circle text-danger me-1"></i> Rejected (<%= rejectedList != null ? rejectedList.size() : 0 %>)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="userTabsContent">
+            
+            <div class="tab-pane fade show active" id="approved-users" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover user-detail-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name & Username</th>
+                                <th>Contact Info</th>
+                                <th>Course & Roll No</th>
+                                <th>ID Card Proof</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if(activeList != null && !activeList.isEmpty()) {
+                                for(Map<String, String> u : activeList) { %>
+                            <tr>
+                                <td><strong><%= u.get("full_name") %></strong><br><span class="text-muted small">@<%= u.get("username") %></span></td>
+                                <td><%= u.get("email") %><br><span class="text-muted small"><i class="fas fa-phone-alt ms-1"></i> <%= u.get("mobile_no") %></span></td>
+                                <td><%= u.get("course") %> (Year: <%= u.get("year") %>)<br><span class="text-muted small">Roll: <%= u.get("roll_number") %></span></td>
+                                <td class="text-center"><a href="<%= u.get("id_card") %>" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-id-card"></i> View</a></td>
+                            </tr>
+                            <% }} else { %>
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No approved users found.</td></tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="pending-users" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover user-detail-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name & Username</th>
+                                <th>Contact Info</th>
+                                <th>Course & Roll No</th>
+                                <th>ID Card Proof</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if(pendingList != null && !pendingList.isEmpty()) {
+                                for(Map<String, String> u : pendingList) { %>
+                            <tr>
+                                <td><strong><%= u.get("full_name") %></strong><br><span class="text-muted small">@<%= u.get("username") %></span></td>
+                                <td><%= u.get("email") %><br><span class="text-muted small"><i class="fas fa-phone-alt ms-1"></i> <%= u.get("mobile_no") %></span></td>
+                                <td><%= u.get("course") %> (Year: <%= u.get("year") %>)<br><span class="text-muted small">Roll: <%= u.get("roll_number") %></span></td>
+                                <td class="text-center"><a href="<%= u.get("id_card") %>" target="_blank" class="btn btn-sm btn-outline-warning"><i class="fas fa-id-card"></i> View</a></td>
+                            </tr>
+                            <% }} else { %>
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No pending users found.</td></tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="rejected-users" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover user-detail-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name & Username</th>
+                                <th>Contact Info</th>
+                                <th>Course & Roll No</th>
+                                <th>ID Card Proof</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if(rejectedList != null && !rejectedList.isEmpty()) {
+                                for(Map<String, String> u : rejectedList) { %>
+                            <tr>
+                                <td><strong><%= u.get("full_name") %></strong><br><span class="text-muted small">@<%= u.get("username") %></span></td>
+                                <td><%= u.get("email") %><br><span class="text-muted small"><i class="fas fa-phone-alt ms-1"></i> <%= u.get("mobile_no") %></span></td>
+                                <td><%= u.get("course") %> (Year: <%= u.get("year") %>)<br><span class="text-muted small">Roll: <%= u.get("roll_number") %></span></td>
+                                <td class="text-center"><a href="<%= u.get("id_card") %>" target="_blank" class="btn btn-sm btn-outline-danger"><i class="fas fa-id-card"></i> View</a></td>
+                            </tr>
+                            <% }} else { %>
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No rejected users found.</td></tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
 
     <div id="announcements" class="card-box">
         <h5 class="fw-bold mb-4 text-secondary">Publish New Announcement</h5>
@@ -331,7 +521,8 @@
             </div>
         </div>
         
-        <hr class="my-5"> <div class="d-flex justify-content-between align-items-center mb-4">
+        <hr class="my-5"> 
+        <div class="d-flex justify-content-between align-items-center mb-4">
             <h5 class="fw-bold m-0 text-secondary">Live Announcements</h5>
             <span class="badge bg-primary">Visible to Students</span>
         </div>
@@ -362,14 +553,14 @@
                         </td>
                         
                         <td class="text-end">
-						    <a href="#" class="btn btn-primary btn-sm px-3 me-2" 
-						       onclick="openEditAnnouncementModal('<%= a.getId() %>', '<%= a.getTitle() %>', '<%= a.getSubtitle() %>', '<%= a.getImageName() %>')">
-						       <i class="fas fa-edit me-1"></i> Edit
-						    </a>
-						    <a href="DeleteAnnouncementServlet?id=<%= a.getId() %>" class="btn btn-danger btn-sm px-3" ... >
-						       <i class="fas fa-trash-alt me-1"></i> Delete
-						    </a>
-						</td>
+                            <a href="#" class="btn btn-primary btn-sm px-3 me-2" 
+                               onclick="openEditAnnouncementModal('<%= a.getId() %>', '<%= a.getTitle() %>', '<%= a.getSubtitle() %>', '<%= a.getImageName() %>')">
+                               <i class="fas fa-edit me-1"></i> Edit
+                            </a>
+                            <a href="DeleteAnnouncementServlet?id=<%= a.getId() %>" class="btn btn-danger btn-sm px-3">
+                               <i class="fas fa-trash-alt me-1"></i> Delete
+                            </a>
+                        </td>
                     </tr>
                     <% 
                         } 
@@ -386,9 +577,9 @@
 
 </div>
 
-
 <div class="modal fade" id="verifyModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered modal-lg"> <div class="modal-content">
+    <div class="modal-dialog modal-dialog-centered modal-lg"> 
+        <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="fas fa-user-check me-2"></i> Verify Student Details</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -412,7 +603,7 @@
                         <div class="id-card-container">
                             <img id="m_id_img" src="" alt="ID Card" class="id-card-img">
                         </div>
-                        <div class="text-center small text-muted">
+                        <div class="text-center small text-muted mt-2">
                             Check if details match the ID Card.
                         </div>
                     </div>
@@ -430,56 +621,6 @@
         </div>
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // 1. Tab Switching Logic
-    function showSection(sectionId, element) {
-        // Sare active classes hatao
-        document.querySelectorAll('.card-box').forEach(el => el.classList.remove('active-section'));
-        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
-        
-        // Naya section dikhao
-        document.getElementById(sectionId).classList.add('active-section');
-        element.classList.add('active');
-    }
-
-    // 2. Updated Modal Logic (Image Fix Included)
-    function openVerificationModal(id, name, email, mobile, roll, course, year, username, idCardImg) {
-        
-        // Text Data Fill karna
-        document.getElementById('m_name').innerText = name;
-        document.getElementById('m_email').innerText = email;
-        document.getElementById('m_mobile').innerText = mobile;
-        document.getElementById('m_roll').innerText = roll;
-        document.getElementById('m_course').innerText = course;
-        document.getElementById('m_year').innerText = year;
-        document.getElementById('m_username').innerText = username;
-        
-        // --- IMAGE FIX START ---
-        
-        // --- NAYA CODE (Jo lagana hai) ---
-// CLOUDINARY UPDATE:
-// Kyunki ab 'idCardImg' khud ek poora URL hai, humein kuch jodne ki zarurat nahi
-document.getElementById('m_id_img').src = idCardImg;
-
-// Debugging ke liye (Console mein check karne ke liye)
-console.log("Loading Cloud Image: " + idCardImg);
-        
-        // Debugging ke liye (Agar na dikhe toh F12 dabake Console check karna)
-        
-        
-        // --- IMAGE FIX END ---
-
-        // Action Buttons Setup
-        document.getElementById('btn_approve').href = "ApproveUserServlet?id=" + id + "&action=active";
-        document.getElementById('btn_reject').href = "ApproveUserServlet?id=" + id + "&action=rejected";
-
-        // Modal Show karna
-        var myModal = new bootstrap.Modal(document.getElementById('verifyModal'));
-        myModal.show();
-    }
-</script>
 
 <div class="modal fade" id="editAnnouncementModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -524,10 +665,38 @@ console.log("Loading Cloud Image: " + idCardImg);
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Existing functions...
+    // Tab Switching Logic
+    function showSection(sectionId, element) {
+        document.querySelectorAll('.card-box').forEach(el => el.classList.remove('active-section'));
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(sectionId).classList.add('active-section');
+        element.classList.add('active');
+    }
 
-    // NEW FUNCTION: Edit Modal Open karne ke liye
+    // Modal Logic for User Verification
+    function openVerificationModal(id, name, email, mobile, roll, course, year, username, idCardImg) {
+        document.getElementById('m_name').innerText = name;
+        document.getElementById('m_email').innerText = email;
+        document.getElementById('m_mobile').innerText = mobile;
+        document.getElementById('m_roll').innerText = roll;
+        document.getElementById('m_course').innerText = course;
+        document.getElementById('m_year').innerText = year;
+        document.getElementById('m_username').innerText = username;
+        
+        // Cloudinary Image Link
+        document.getElementById('m_id_img').src = idCardImg;
+
+        document.getElementById('btn_approve').href = "ApproveUserServlet?id=" + id + "&action=active";
+        document.getElementById('btn_reject').href = "ApproveUserServlet?id=" + id + "&action=rejected";
+
+        var myModal = new bootstrap.Modal(document.getElementById('verifyModal'));
+        myModal.show();
+    }
+
+    // Modal Logic for Edit Announcement
     function openEditAnnouncementModal(id, title, subtitle, image) {
         document.getElementById('edit_id').value = id;
         document.getElementById('edit_title').value = title;
@@ -535,7 +704,6 @@ console.log("Loading Cloud Image: " + idCardImg);
         document.getElementById('edit_old_image').value = image;
         document.getElementById('preview_img').src = image;
 
-        // Modal show karo
         var editModal = new bootstrap.Modal(document.getElementById('editAnnouncementModal'));
         editModal.show();
     }

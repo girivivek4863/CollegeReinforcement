@@ -91,11 +91,7 @@ public class UserDAO {
                 Map<String, String> map = new HashMap<>();
                 map.put("title", rs.getString("title"));
                 map.put("subtitle", rs.getString("subtitle"));
-                
-                // --- FIX IS HERE ---
-                // Pehle yahan "image" tha, ab "image_name" kar diya hai taaki JSP se match kare
                 map.put("image_name", rs.getString("image_name")); 
-                
                 list.add(map);
             }
         } catch (Exception e) {
@@ -104,11 +100,11 @@ public class UserDAO {
         return list;
     }
     
- 
+    // 4. Get Pending Users
     public List<Map<String, String>> getPendingUsers() {
         List<Map<String, String>> list = new ArrayList<>();
         try {
-            String sql = "SELECT * FROM users WHERE account_status = 'PENDING'";
+            String sql = "SELECT * FROM users WHERE UPPER(account_status) = 'PENDING'";
             
             PreparedStatement ps = conn.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
@@ -132,8 +128,62 @@ public class UserDAO {
         return list;
     }
 
-    
-    
+    // 5. Get Active/Approved Users
+    public List<Map<String, String>> getActiveUsers() {
+        List<Map<String, String>> list = new ArrayList<>();
+        try {
+        	String sql = "SELECT * FROM users WHERE UPPER(account_status) = 'ACTIVE' OR UPPER(account_status) = 'APPROVED'";
+            
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Map<String, String> map = new HashMap<>();
+                map.put("id", String.valueOf(rs.getInt("id")));
+                map.put("full_name", rs.getString("full_name"));
+                map.put("email", rs.getString("email"));
+                map.put("course", rs.getString("course"));
+                map.put("year", String.valueOf(rs.getInt("year"))); 
+                map.put("mobile_no", rs.getString("mobile_no"));
+                map.put("roll_number", rs.getString("roll_number"));
+                map.put("username", rs.getString("username"));
+                map.put("id_card", rs.getString("id_card_image"));
+                
+                list.add(map);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // 6. Get Rejected Users
+    public List<Map<String, String>> getRejectedUsers() {
+        List<Map<String, String>> list = new ArrayList<>();
+        try {
+            String sql = "SELECT * FROM users WHERE UPPER(account_status) = 'REJECTED'";
+            
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Map<String, String> map = new HashMap<>();
+                map.put("id", String.valueOf(rs.getInt("id")));
+                map.put("full_name", rs.getString("full_name"));
+                map.put("email", rs.getString("email"));
+                map.put("course", rs.getString("course"));
+                map.put("year", String.valueOf(rs.getInt("year"))); 
+                map.put("mobile_no", rs.getString("mobile_no"));
+                map.put("roll_number", rs.getString("roll_number"));
+                map.put("username", rs.getString("username"));
+                map.put("id_card", rs.getString("id_card_image"));
+                
+                list.add(map);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     // User ka status update karne ke liye (Approve/Reject)
     public boolean updateUserStatus(int id, String status) {
         boolean f = false;
@@ -141,7 +191,7 @@ public class UserDAO {
             String query = "UPDATE users SET account_status=? WHERE id=?"; 
             
             PreparedStatement ps = this.conn.prepareStatement(query);
-            ps.setString(1, status);
+            ps.setString(1, status.toUpperCase()); // Hamesha upper case mein set karega (ACTIVE/REJECTED)
             ps.setInt(2, id);
             
             int i = ps.executeUpdate();
@@ -171,7 +221,7 @@ public class UserDAO {
         return email;
     }
     
-    // 1. Add Announcement
+    // Add Announcement
     public boolean addAnnouncement(String title, String subtitle, String imageUrl) {
         boolean f = false;
         try {
@@ -187,7 +237,7 @@ public class UserDAO {
         return f;
     }
 
-    // 2. Get All Announcements (List dikhane ke liye)
+    // Get All Announcements (List dikhane ke liye)
     public List<Announcement> getAllAnnouncements() {
         List<Announcement> list = new ArrayList<>();
         Announcement a = null;
@@ -197,18 +247,17 @@ public class UserDAO {
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 a = new Announcement();
-             
                 a.setId(rs.getInt("id"));
                 a.setTitle(rs.getString("title"));
                 a.setSubtitle(rs.getString("subtitle"));
-                a.setImageName(rs.getString("image_name")); // Ab ye pakka image hi uthayega
+                a.setImageName(rs.getString("image_name")); 
                 list.add(a);
             }
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
 
-    // 3. Delete Announcement
+    // Delete Announcement
     public boolean deleteAnnouncement(int id) {
         boolean f = false;
         try {
@@ -222,7 +271,7 @@ public class UserDAO {
         return f;
     }
     
- // 4. Update Announcement
+    // Update Announcement
     public boolean updateAnnouncement(Announcement a) {
         boolean f = false;
         try {
