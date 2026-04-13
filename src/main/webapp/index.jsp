@@ -1,16 +1,16 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="com.college.model.User" %>
 <%
-    // 1. Session se User nikalo
+    
     User user = (User) session.getAttribute("userObj");
 
-    // 2. SECURITY CHECK: Agar banda login nahi hai, toh Login Page par bhejo
+    
     if (user == null) {
         response.sendRedirect("login.jsp");
         return; // Yahi ruk jao, aage ka code mat chalao
     }
     
-    // 3. Agar Login hai, toh neeche wala HTML chalega (Jisme Status dikhta hai)
+    
 %>
 
 <!DOCTYPE html>

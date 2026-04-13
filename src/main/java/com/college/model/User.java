@@ -71,6 +71,19 @@ public class User {
     public String getAccountStatus() { return accountStatus; }
     public void setAccountStatus(String accountStatus) { this.accountStatus = accountStatus; }
     
+    
+ // Baki fields ke neeche add kar:
+    private String profilePic;
+    private String section;
+
+    // Naye Getters aur Setters
+    public String getProfilePic() { return profilePic; }
+    public void setProfilePic(String profilePic) { this.profilePic = profilePic; }
+
+    public String getSection() { return section; }
+    public void setSection(String section) { this.section = section; }
+    
+    
     public String getStatus() {
         return status;
     }

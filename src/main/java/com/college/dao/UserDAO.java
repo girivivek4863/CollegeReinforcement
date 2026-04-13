@@ -72,12 +72,58 @@ public class UserDAO {
                 user.setCourse(rs.getString("course"));
                 user.setYear(rs.getInt("year"));
                 user.setAccountStatus(rs.getString("account_status"));
+                user.setProfilePic(rs.getString("profile_pic"));
+                user.setSection(rs.getString("section"));
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
         return user;
     }
+    
+    
+	 // --- NAYE METHODS ADD KAR ---
+	
+	 // 2. User ka Section update karne ke liye (One-time)
+	 public boolean updateUserSection(int userId, String section) {
+	     boolean f = false;
+	     try {
+	         String sql = "UPDATE users SET section=? WHERE id=?";
+	         PreparedStatement ps = conn.prepareStatement(sql);
+	         ps.setString(1, section);
+	         ps.setInt(2, userId);
+	         if (ps.executeUpdate() == 1) f = true;
+	     } catch (Exception e) { e.printStackTrace(); }
+	     return f;
+	 }
+	
+	 // 3. Profile details update karne ke liye (Username, Email, Mobile)
+	 public boolean updateProfileDetails(int userId, String username, String email, String mobileNo) {
+	     boolean f = false;
+	     try {
+	         String sql = "UPDATE users SET username=?, email=?, mobile_no=? WHERE id=?";
+	         PreparedStatement ps = conn.prepareStatement(sql);
+	         ps.setString(1, username);
+	         ps.setString(2, email);
+	         ps.setString(3, mobileNo);
+	         ps.setInt(4, userId);
+	         if (ps.executeUpdate() == 1) f = true;
+	     } catch (Exception e) { e.printStackTrace(); }
+	     return f;
+	 }
+	
+	 // 4. Profile Picture Update
+	 public boolean updateProfilePic(int userId, String picUrl) {
+	     boolean f = false;
+	     try {
+	         String sql = "UPDATE users SET profile_pic=? WHERE id=?";
+	         PreparedStatement ps = conn.prepareStatement(sql);
+	         ps.setString(1, picUrl);
+	         ps.setInt(2, userId);
+	         if (ps.executeUpdate() == 1) f = true;
+	     } catch (Exception e) { e.printStackTrace(); }
+	     return f;
+	 }
 
     // 3. Get Announcements (For Registration Page Slider)
     public List<Map<String, String>> getAnnouncements() {
