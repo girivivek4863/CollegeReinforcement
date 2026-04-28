@@ -343,27 +343,31 @@
                             <label class="form-label text-muted">Roll No.</label>
                             <input type="text" name="rollNumber" class="form-control" placeholder="24011XXX" required>
                         </div>
+                        
                         <div class="col-md-6 col-6">
                             <label class="form-label text-muted">Course</label>
-                            <select name="course" class="form-select" required>
+                            <select name="course" id="courseSelect" class="form-select" required>
                                 <option value="" selected disabled>Select...</option>
                                 <option value="B.Tech CSE">B.Tech CSE</option>
                                 <option value="B.Tech IT">B.Tech IT</option>
+                                <option value="B.Tech ECE">B.Tech ECE</option>
+                                <option value="B.Tech Mechanical">B.Tech Mechanical</option>
                                 <option value="B.Tech Civil">B.Tech Civil</option>
                                 <option value="BCA">BCA</option>
+                                <option value="BCA (Data Science)">BCA (Data Science)</option>
                                 <option value="MCA">MCA</option>
+                                <option value="BBA">BBA</option>
+                                <option value="MBA">MBA</option>
                             </select>
                         </div>
+                        
                         <div class="col-md-6 col-6">
                             <label class="form-label text-muted">Year</label>
-                            <select name="year" class="form-select" required>
-                                <option value="" selected disabled>Select...</option>
-                                <option value="1">1st</option>
-                                <option value="2">2nd</option>
-                                <option value="3">3rd</option>
-                                <option value="4">4th</option>
+                            <select name="year" id="yearSelect" class="form-select" required disabled>
+                                <option value="" selected disabled>Select Course First</option>
                             </select>
                         </div>
+                        
                         <div class="col-md-6 col-12">
                             <label class="form-label text-muted">Username</label>
                             <input type="text" name="username" class="form-control" placeholder="user123" pattern="[a-zA-Z0-9]+" required>
@@ -391,6 +395,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    // Existing Validation
     function validateForm() {
         var mobile = document.getElementById("mobile").value;
         if(mobile.length != 10 || isNaN(mobile)) {
@@ -399,6 +404,43 @@
         }
         return true;
     }
+
+    // --- DYNAMIC COURSE TO YEAR LOGIC ---
+    document.addEventListener("DOMContentLoaded", function() {
+        const courseSelect = document.getElementById("courseSelect");
+        const yearSelect = document.getElementById("yearSelect");
+
+        courseSelect.addEventListener("change", function() {
+            const selectedCourse = this.value;
+            let maxYears = 0;
+
+            // Matching prefix logic to assign correct duration
+            if(selectedCourse.startsWith("B.Tech")) {
+                maxYears = 4;
+            } else if(selectedCourse.startsWith("BCA") || selectedCourse === "BBA") {
+                maxYears = 3;
+            } else if(selectedCourse === "MCA" || selectedCourse === "MBA") {
+                maxYears = 2;
+            }
+
+            // Clear old options
+            yearSelect.innerHTML = '<option value="" selected disabled>Select...</option>';
+            
+            // Populate and enable if course is valid
+            if (maxYears > 0) {
+                yearSelect.disabled = false;
+                for(let i = 1; i <= maxYears; i++) {
+                    const option = document.createElement("option");
+                    option.value = i;
+                    option.textContent = i + (i === 1 ? "st" : i === 2 ? "nd" : i === 3 ? "rd" : "th");
+                    yearSelect.appendChild(option);
+                }
+            } else {
+                yearSelect.disabled = true;
+                yearSelect.innerHTML = '<option value="" selected disabled>Select Course First</option>';
+            }
+        });
+    });
 </script>
 </body>
 </html>

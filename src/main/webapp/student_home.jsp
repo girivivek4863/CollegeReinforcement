@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.Calendar" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.ArrayList" %>
 <%@ page import="java.time.LocalDate" %>
 <%@ page import="java.time.format.TextStyle" %>
 <%@ page import="java.util.Locale" %>
@@ -10,6 +11,7 @@
 <%@ page import="com.college.dao.DBConnection" %>
 <%@ page import="com.college.dao.AnnouncementDAO" %>
 <%@ page import="com.college.dao.TimetableDAO" %>
+<%@ page import="com.college.dao.HolidayDAO" %>
 
 <%
     // --- DYNAMIC GREETING LOGIC ---
@@ -42,10 +44,22 @@
     AnnouncementDAO annDao = new AnnouncementDAO(DBConnection.getConnection());
     List<Announcement> annList = annDao.getAllAnnouncements(); 
 
-    // --- FETCH TIMETABLE FROM DB (Globally available for this page) ---
+    // --- FETCH DYNAMIC TIMETABLE FOR LOGGED IN STUDENT ---
     String currentDay = LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+    String currentDateStr = LocalDate.now().toString();
     TimetableDAO stdDao = new TimetableDAO(DBConnection.getConnection());
-    List<Timetable> todayClasses = stdDao.getTimetableByDay(currentDay);
+    HolidayDAO holDao = new HolidayDAO(DBConnection.getConnection());
+    boolean isHolidayToday = holDao.isHoliday(currentDateStr);
+    List<Timetable> todayClasses = new ArrayList<>();
+    
+ // Fetch dynamic timetable with strict type conversion
+    if (currentUser != null && currentUser.getSection() != null && !currentUser.getSection().trim().isEmpty()) {
+        String uCourse = String.valueOf(currentUser.getCourse());
+        String uYear = String.valueOf(currentUser.getYear());
+        String uSection = currentUser.getSection();
+        
+        todayClasses = stdDao.getTimetableByDayAndBatch(currentDay, uCourse, uYear, uSection);
+    }
 %>
 
 <!DOCTYPE html>
@@ -150,33 +164,71 @@
         .icon-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--bg-card); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); box-shadow: var(--shadow-soft); cursor: pointer; transition: 0.3s; font-weight: 600; }
         .icon-btn:hover { transform: translateY(-3px); color: var(--accent-color); }
 
-        .new-layout { display: flex; flex-direction: column; gap: 20px; flex: 1; min-height: 0; }
-        .row-top { display: flex; gap: 25px; flex: 1.1; min-height: 0; }
-        .row-middle { display: flex; gap: 25px; flex: 1; min-height: 0; }
+        .new-layout { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 200px 1fr 1fr; gap: 15px; flex: 1; overflow: hidden; padding-bottom: 5px; }
+        .announcement-wrapper { grid-column: 1 / 3; grid-row: 1; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-soft); position: relative; }
+        .dashboard-card { background: var(--bg-card); border-radius: 16px; padding: 15px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+        
+        .right-column-wrapper { grid-column: 3; grid-row: 1 / 4; display: flex; flex-direction: column; gap: 15px; }
+        .right-column-wrapper .dashboard-card { flex: 1; }
+        .timetable-card { grid-column: 1; grid-row: 2 / 4; }
+        .academic-snapshot-card { grid-column: 2; grid-row: 2; }
+        .important-announcements-card { grid-column: 2; grid-row: 3; }
+        
+        .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-shrink: 0; }
+        .widget-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .view-all { font-size: 11px; color: var(--text-secondary); cursor: pointer; } .view-all:hover { color: var(--accent-color); }
 
-        .announcement-wrapper { flex: 6.5; border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow-soft); position: relative; height: 100%; }
-        .library-wrapper { flex: 3.5; background: var(--bg-card); border-radius: var(--border-radius); box-shadow: var(--shadow-soft); padding: 25px; display: flex; flex-direction: column; height: 100%; }
+        .tt-list-container { flex-grow: 1; overflow-y: auto; padding-right: 5px; }
 
-        .timetable-card { flex: 4; background: var(--bg-card); border-radius: var(--border-radius); padding: 25px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; height: 100%; }
-        .pills-container { flex: 2; display: flex; flex-direction: column; gap: 15px; justify-content: space-between; height: 100%; }
-        .clubs-card { flex: 4; background: var(--bg-card); border-radius: var(--border-radius); padding: 25px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; height: 100%; }
+        .quick-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-grow: 1; }
+        .qa-item { background: #F8F9FC; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 10px; text-decoration: none; color: var(--text-primary); font-weight: 600; font-size: 12px; transition: 0.3s; text-align: center; }
+        .qa-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); color: var(--accent-color); background: white; border: 1px solid var(--accent-color); }
+        .qa-icon { width: 35px; height: 35px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-color); font-size: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
 
-        .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-shrink: 0; }
-        .widget-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
-        .view-all { font-size: 12px; color: var(--text-secondary); cursor: pointer; } .view-all:hover { color: var(--accent-color); }
+        /* Today's Timetable styles - updated for active state */
+        .tt-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; padding: 12px; border-radius: 12px; background: transparent; }
+        .tt-row.active { background: #E3F2FD; }
+        .tt-time { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+        .tt-row.active .tt-time { color: #1976D2; }
+        .tt-sub { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .tt-row.active .tt-sub { color: #0D47A1; }
+        .tt-loc { font-size: 11px; color: var(--text-secondary); }
+        .tt-row.active .tt-loc { color: #1976D2; }
 
-        .tt-list-container, .club-list-container { flex-grow: 1; overflow-y: auto; padding-right: 5px; }
+        /* Today Schedule timeline styles */
+        .schedule-timeline { display: flex; flex-direction: column; gap: 12px; position: relative; padding-left: 15px; border-left: 2px solid #eee; margin-left: 10px; flex-grow: 1; overflow-y: auto; }
+        .timeline-item { position: relative; }
+        .timeline-dot { position: absolute; left: -21px; top: 2px; width: 10px; height: 10px; border-radius: 50%; }
+        .timeline-dot.primary { background: #2196F3; box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2); }
+        .timeline-dot.secondary { background: #9E9E9E; box-shadow: 0 0 0 3px rgba(158, 158, 158, 0.2); }
+        .timeline-time { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 2px; }
+        .timeline-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .timeline-desc { font-size: 11px; color: var(--text-secondary); }
 
-        .nav-pill { background: #E8EBF3; color: #555; text-decoration: none; border-radius: 18px; text-align: center; font-weight: 600; font-size: 14px; transition: 0.3s; display: flex; align-items: center; justify-content: center; flex: 1; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-        .nav-pill:hover { background: var(--text-primary); color: white; transform: scale(1.02); }
+        .snapshot-content { display: flex; align-items: center; justify-content: space-between; flex-grow: 1; gap: 10px; }
+        .circular-chart { display: block; margin: 0 auto; max-width: 80px; max-height: 80px; }
+        .circle-bg { fill: none; stroke: #eee; stroke-width: 3.8; }
+        .circle { fill: none; stroke-width: 2.8; stroke-linecap: round; animation: progress 1s ease-out forwards; }
+        @keyframes progress { 0% { stroke-dasharray: 0 100; } }
+        .circular-chart.primary .circle { stroke: #2196F3; }
+        .percentage { fill: var(--text-primary); font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.3em; text-anchor: middle; }
+        
+        .snapshot-details { display: flex; flex-direction: column; gap: 10px; }
+        .snap-item { display: flex; flex-direction: column; }
+        .snap-label { font-size: 11px; color: var(--text-secondary); }
+        .snap-val { font-size: 14px; font-weight: 700; color: var(--text-primary); }
 
-        .tt-row { display: flex; gap: 15px; margin-bottom: 12px; align-items: center; padding: 10px; border-radius: 12px; background: #F8F9FC; }
-        .tt-time { font-size: 12px; font-weight: 700; color: var(--accent-color); width: 60px; }
-        .tt-sub { font-size: 14px; font-weight: 600; color: var(--text-primary); }
-        .tt-loc { font-size: 11px; color: var(--text-secondary); margin-left: auto; }
-
-        .club-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
-        .club-icon { width: 40px; height: 40px; background: #E3F2FD; color: #2196F3; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;}
+        .reminder-item { background: #FFF9F2; border-left: 4px solid var(--warning-color); padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; }
+        .reminder-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+        .reminder-time { font-size: 11px; color: var(--text-secondary); }
+        
+        .announcement-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee; align-items: center; }
+        .announcement-item:last-child { border-bottom: none; }
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; color: white; }
+        .badge-urgent { background: var(--danger-color); }
+        .badge-exam { background: #2196F3; }
+        .badge-event { background: var(--success-color); }
+        .ann-text { font-size: 13px; font-weight: 500; color: var(--text-primary); }
 
         .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: 0.8s; }
         .slide.active { opacity: 1; }
@@ -198,13 +250,9 @@
         @media screen and (max-width: 1024px) {
             body { padding: 10px; gap: 10px; }
             .main-content { overflow-y: auto; } 
-            .new-layout { flex: none; display: block; height: auto; overflow: visible; }
-            .row-top, .row-middle { flex-direction: column; height: auto; display: flex; gap: 20px; margin-bottom: 20px; }
-            .announcement-wrapper { height: 250px; }
-            .library-wrapper, .timetable-card, .clubs-card { height: auto; min-height: 250px; }
-            .announcement-wrapper, .library-wrapper, .timetable-card, .pills-container, .clubs-card { width: 100%; flex: none; }
-            .pills-container { flex-direction: row; flex-wrap: wrap; gap: 15px; height: auto;}
-            .nav-pill { flex: 1 1 45%; height: 60px; min-height: 60px; }
+            .new-layout { grid-template-columns: 1fr; height: auto; overflow: visible; }
+            .announcement-wrapper, .quick-actions-card, .timetable-card, .academic-snapshot-card, .reminders-card, .important-announcements-card { grid-column: span 1; grid-row: auto; }
+            .announcement-wrapper { min-height: 200px; height: 200px; }
             .header { flex-wrap: wrap; gap: 15px; }
             .search-bar { width: 100%; max-width: 100%; }
         }
@@ -422,125 +470,195 @@
 
         <div id="dashboard" class="content-section new-layout">
             
-            <div class="row-top">
-                <div class="announcement-wrapper">
-                    <% 
-                    if(annList != null && !annList.isEmpty()) {
-                        boolean isFirst = true;
-                        for(Announcement ann : annList) {
-                            String activeClass = isFirst ? "active" : "";
-                            isFirst = false;
-                            String imgUrl = ann.getImageName();
-                            if(imgUrl == null || imgUrl.isEmpty()) imgUrl = "images/default_banner.jpg";
-                    %>
-                        <div class="slide <%= activeClass %>" style="background-image: url('<%= imgUrl %>');">
-                            <div class="slide-overlay"></div> 
-                            <div class="slide-content">
-                                <h2><%= ann.getTitle() %></h2>
-                                <p><%= ann.getSubtitle() %></p>
-                                <button class="btn-slide">Check Details</button>
-                            </div>
+            <!-- Hero Announcement -->
+            <div class="announcement-wrapper">
+                <% 
+                if(annList != null && !annList.isEmpty()) {
+                    boolean isFirst = true;
+                    for(Announcement ann : annList) {
+                        String activeClass = isFirst ? "active" : "";
+                        isFirst = false;
+                        String imgUrl = ann.getImageName();
+                        if(imgUrl == null || imgUrl.isEmpty()) imgUrl = "images/default_banner.jpg";
+                %>
+                    <div class="slide <%= activeClass %>" style="background-image: url('<%= imgUrl %>');">
+                        <div class="slide-overlay"></div> 
+                        <div class="slide-content">
+                            <h2><%= ann.getTitle() %></h2>
+                            <p><%= ann.getSubtitle() %></p>
+                            <button class="btn-slide">Check Details</button>
                         </div>
-                    <% 
-                        }
-                    } else { 
-                    %>
-                        <div class="slide active" style="background-image: url('images/default_banner.jpg');">
-                            <div class="slide-overlay"></div>
-                            <div class="slide-content">
-                                <h2>Welcome Back!</h2>
-                                <p>Stay updated with the latest college news.</p>
-                            </div>
+                    </div>
+                <% 
+                    }
+                } else { 
+                %>
+                    <div class="slide active" style="background-image: url('images/default_banner.jpg');">
+                        <div class="slide-overlay"></div>
+                        <div class="slide-content">
+                            <h2>Welcome Back!</h2>
+                            <p>Stay updated with the latest college news.</p>
                         </div>
-                    <% } %>
+                    </div>
+                <% } %>
 
-                    <div class="slider-nav">
-                        <div class="nav-arrow" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i></div>
-                        <div class="nav-arrow" onclick="changeSlide(1)"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="slider-nav">
+                    <div class="nav-arrow" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i></div>
+                    <div class="nav-arrow" onclick="changeSlide(1)"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+            </div>
+
+            <!-- Right Column Wrapper -->
+            <div class="right-column-wrapper">
+                <!-- Quick Actions -->
+                <div class="dashboard-card quick-actions-card">
+                    <div class="widget-header">
+                        <span class="widget-title">Quick Actions</span>
+                    </div>
+                    <div class="quick-actions-grid">
+                        <a href="${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf" target="_blank" class="qa-item">
+                            <div class="qa-icon" style="color: #2196F3; background: #E3F2FD;"><i class="fa-solid fa-file-lines"></i></div>
+                            <span>Syllabus</span>
+                        </a>
+                        <a href="${pageContext.request.contextPath}/docs/academic_calendar_2026.pdf" target="_blank" class="qa-item">
+                            <div class="qa-icon" style="color: #FF9800; background: #FFF3E0;"><i class="fa-regular fa-calendar"></i></div>
+                            <span>Academic Calendar</span>
+                        </a>
+                        <a href="https://haldwani.gehu.in/pyqs/" target="_blank" class="qa-item">
+                            <div class="qa-icon" style="color: #9C27B0; background: #F3E5F5;"><i class="fa-solid fa-file-pdf"></i></div>
+                            <span>PYQs</span>
+                        </a>
+                        <a href="https://forms.gle/ZYB3xxiStFcTFw618" target="_blank" class="qa-item">
+                            <div class="qa-icon" style="color: #4CAF50; background: #E8F5E9;"><i class="fa-solid fa-book"></i></div>
+                            <span>Notes</span>
+                        </a>
                     </div>
                 </div>
 
-                <div class="library-wrapper">
+                <!-- Reminders Widget -->
+                <div class="dashboard-card reminders-card">
                     <div class="widget-header">
-                        <span class="widget-title">Library Updates</span>
-                        <i class="fa-solid fa-book" style="color: var(--text-secondary);"></i>
+                        <span class="widget-title">Reminders Widget</span>
                     </div>
-                    <div style="flex-grow:1; display:flex; flex-direction:column; gap:15px; justify-content:center; align-items:center; text-align:center; color: var(--text-secondary);">
-                        <i class="fa-solid fa-book-open-reader" style="font-size: 40px; opacity:0.3;"></i>
-                        <p style="font-size:13px;">No new books due soon.</p>
-                        <a href="#" style="font-size:12px; font-weight:600; color:var(--accent-color); text-decoration:none;">Browse Catalog</a>
+                    <div style="overflow-y: auto; flex-grow: 1; padding-right: 5px;">
+                        <div class="reminder-item">
+                            <div class="reminder-title">Project Submission</div>
+                            <div class="reminder-time">Tomorrow, 11:59 PM</div>
+                        </div>
+                        <div class="reminder-item" style="background: #F4F8FB; border-left-color: #2196F3;">
+                            <div class="reminder-title">Library Book Due</div>
+                            <div class="reminder-time">May 1st</div>
+                        </div>
+                        <div class="reminder-item" style="background: #FDF3F3; border-left-color: var(--danger-color);">
+                            <div class="reminder-title">Hostel Fees</div>
+                            <div class="reminder-time">May 10th</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="row-middle">
-                <div class="timetable-card">
-                    <div class="widget-header">
-                        <span class="widget-title">Today's Time Table</span>
-                        <span class="view-all" onclick="openTTModal()">View Full</span>
-                    </div>
-                    
-                    <div class="tt-list-container">
-                        <%
-                            if("Sunday".equalsIgnoreCase(currentDay)) {
-                        %>
-                            <div style="display: flex; justify-content: center; align-items: center; height: 100%; flex-direction: column;">
-                                <i class="fa-solid fa-mug-hot" style="font-size: 40px; color: #D32F2F; margin-bottom: 15px; opacity: 0.8;"></i>
-                                <div style="font-size: 20px; font-weight: 700; color: var(--text-primary);">Holiday</div>
-                                <div style="font-size: 13px; color: var(--text-secondary);">Enjoy your Sunday!</div>
-                            </div>
-                        <%
-                            } else if(todayClasses != null && !todayClasses.isEmpty()) {
-                                int count = 0;
-                                for(Timetable cls : todayClasses) {
-                                    if(count < 4) { 
-                        %>
-                                <div class="tt-row">
-                                    <div class="tt-time"><%= cls.getStartTime() %></div> 
-                                    <div class="tt-sub"><%= cls.getSubjectName() %></div> 
-                                    <div class="tt-loc"><%= cls.getLocation() %></div>
-                                </div>
-                        <%
-                                    }
-                                    count++;
-                                }
-                                if(todayClasses.size() > 4) {
-                        %>
-                                <div style="text-align: center; font-size: 12px; color: var(--accent-color); margin-top: 15px; font-weight: 600; cursor: pointer;" onclick="openTTModal()">
-                                    + <%= (todayClasses.size() - 4) %> more classes (View Full)
-                                </div>
-                        <%
-                                }
-                            } else {
-                        %>
-                                <div class="text-center py-4 text-muted" style="font-size: 13px; text-align:center;">No classes scheduled for today.</div>
-                        <%
-                            }
-                        %>
-                    </div>
-                </div>
-
-                <div class="pills-container">
-                    <a href="${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf" target="_blank" class="nav-pill">Syllabus</a>
-                    <a href="${pageContext.request.contextPath}/docs/academic_calendar_2026.pdf" target="_blank" class="nav-pill">Academic Calendar</a>
-                    <a href="https://haldwani.gehu.in/pyqs/" target="_blank" class="nav-pill">PYQ's</a>
-                    <a href="https://forms.gle/ZYB3xxiStFcTFw618" target="_blank" class="nav-pill">Notes</a>
+            <!-- Timetable -->
+            <div class="dashboard-card timetable-card">
+                <div class="widget-header">
+                    <span class="widget-title">Today's Timetable</span>
+                    <span class="view-all" onclick="openTTModal()">View Full</span>
                 </div>
                 
-                <div class="clubs-card">
-                    <div class="widget-header">
-                        <span class="widget-title">Club Activities</span>
-                        <span class="view-all">Join</span>
+                <div class="tt-list-container">
+                    <%
+                        if(currentUser == null || currentUser.getSection() == null || currentUser.getSection().trim().isEmpty()) {
+                    %>
+                            <div class="text-center py-4 text-muted" style="font-size: 13px; text-align:center;">Please complete your profile to view Timetable.</div>
+                    <%
+                        } else if("Sunday".equalsIgnoreCase(currentDay) || isHolidayToday) {
+                    %>
+                        <div style="display: flex; justify-content: center; align-items: center; height: 100%; flex-direction: column;">
+                            <i class="fa-solid fa-mug-hot" style="font-size: 40px; color: #D32F2F; margin-bottom: 15px; opacity: 0.8;"></i>
+                            <div style="font-size: 20px; font-weight: 700; color: var(--text-primary);">Holiday</div>
+                            <div style="font-size: 13px; color: var(--text-secondary);">Enjoy your day off!</div>
+                        </div>
+                    <%
+                        } else if(todayClasses != null && !todayClasses.isEmpty()) {
+                            int count = 0;
+                            for(Timetable cls : todayClasses) {
+                                if(count < 5) { 
+                    %>
+                            <div class="tt-row <%= count == 0 ? "active" : "" %>">
+                                <div class="tt-time"><%= cls.getStartTime() %> - <%= cls.getEndTime() %></div> 
+                                <div class="tt-sub">
+                                    <%= cls.getSubjectName() %>
+                                </div> 
+                                <div class="tt-loc"><%= cls.getProfessorName() %> (<%= cls.getLocation() %>)</div>
+                            </div>
+                    <%
+                                }
+                                count++;
+                            }
+                            if(todayClasses.size() > 5) {
+                    %>
+                            <div style="text-align: center; font-size: 12px; color: var(--accent-color); margin-top: 15px; font-weight: 600; cursor: pointer;" onclick="openTTModal()">
+                                + <%= (todayClasses.size() - 5) %> more classes (View Full)
+                            </div>
+                    <%
+                            }
+                        } else {
+                    %>
+                            <div class="text-center py-4 text-muted" style="font-size: 13px; text-align:center;">No classes scheduled for today.</div>
+                    <%
+                        }
+                    %>
+                </div>
+            </div>
+
+
+
+            <!-- Academic Snapshot -->
+            <div class="dashboard-card academic-snapshot-card">
+                <div class="widget-header">
+                    <span class="widget-title">Academic Snapshot</span>
+                </div>
+                <div class="snapshot-content">
+                    <div style="flex: 1; display: flex; justify-content: center;">
+                        <svg viewBox="0 0 36 36" class="circular-chart primary">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" stroke-dasharray="87, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <text x="18" y="20.35" class="percentage">87%</text>
+                        </svg>
                     </div>
-                    <div class="club-list-container">
-                        <div class="club-item">
-                            <div class="club-icon"><i class="fa-solid fa-code"></i></div>
-                            <div><div style="font-weight:600;">Coding Club Meet</div><div style="font-size:12px; color:var(--text-secondary);">Tomorrow, 4 PM</div></div>
+                    <div class="snapshot-details" style="flex: 1;">
+                        <div class="snap-item">
+                            <span class="snap-label">Attendance:</span>
+                            <span class="snap-val">87%</span>
                         </div>
-                        <div class="club-item" style="border:none;">
-                            <div class="club-icon" style="background:#FFF3E0; color:#FF9800;"><i class="fa-solid fa-camera"></i></div>
-                            <div><div style="font-weight:600;">Photography Walk</div><div style="font-size:12px; color:var(--text-secondary);">Sunday, 7 AM</div></div>
+                        <div class="snap-item">
+                            <span class="snap-label">GPA:</span>
+                            <span class="snap-val">3.8</span>
                         </div>
+                        <div class="snap-item">
+                            <span class="snap-label">Pending Assignments:</span>
+                            <span class="snap-val">4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Important Announcements -->
+            <div class="dashboard-card important-announcements-card">
+                <div class="widget-header">
+                    <span class="widget-title">Important Announcements</span>
+                </div>
+                <div style="overflow-y: auto; flex-grow: 1; padding-right: 5px;">
+                    <div class="announcement-item">
+                        <span class="badge badge-urgent">Urgent</span>
+                        <span class="ann-text">Fee Payment Deadline: April 30th</span>
+                    </div>
+                    <div class="announcement-item">
+                        <span class="badge badge-exam">Exam</span>
+                        <span class="ann-text">Mid-Semester Exams Schedule Released</span>
+                    </div>
+                    <div class="announcement-item">
+                        <span class="badge badge-event">Event</span>
+                        <span class="ann-text">Guest Lecture by CEO of TechCorp on May 5th</span>
                     </div>
                 </div>
             </div>
@@ -632,15 +750,15 @@
             <div class="modal-title">Full Schedule - <%= currentDay %></div>
             <div style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
             <%
-                if("Sunday".equalsIgnoreCase(currentDay)) {
+                if("Sunday".equalsIgnoreCase(currentDay) || isHolidayToday) {
                     out.println("<div style='text-align:center; padding: 20px; color: #555;'>Holiday!</div>");
                 } else if(todayClasses != null && !todayClasses.isEmpty()) {
                     for(Timetable cls : todayClasses) {
             %>
                 <div class="tt-row" style="background: #F8F9FC; margin-bottom: 10px;">
-                    <div class="tt-time" style="width: 70px; font-size: 14px;"><%= cls.getStartTime() %></div> 
-                    <div class="tt-sub" style="font-size: 15px;"><%= cls.getSubjectName() %></div> 
-                    <div class="tt-loc" style="margin-left: auto; font-size: 13px;"><%= cls.getLocation() %></div>
+                    <div class="tt-time" style="width: 140px; font-size: 13px; font-weight: 600; color: var(--text-secondary);"><%= cls.getStartTime() %> - <%= cls.getEndTime() %></div> 
+                    <div class="tt-sub" style="font-size: 15px; font-weight: 700;"><%= cls.getSubjectName() %></div> 
+                    <div class="tt-loc" style="margin-left: auto; font-size: 13px; color: var(--text-secondary);"><%= cls.getProfessorName() %> (<%= cls.getLocation() %>)</div>
                 </div>
             <%
                     }
@@ -696,7 +814,7 @@
             
             let target = document.getElementById(id);
             if(id === 'dashboard') {
-                target.style.display = 'flex';
+                target.style.display = 'grid';
             } else {
                 target.style.display = 'block';
             }

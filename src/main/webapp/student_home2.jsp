@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.Calendar" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.ArrayList" %>
 <%@ page import="java.time.LocalDate" %>
 <%@ page import="java.time.format.TextStyle" %>
 <%@ page import="java.util.Locale" %>
@@ -24,10 +25,17 @@
     String userName = "Student"; 
     String userInitial = "S";
     User currentUser = (User) session.getAttribute("userObj");
+    String globalDpUrl = "images/default_dp.png"; // Default Fallback
+    boolean hasProfilePic = false;
+
     if(currentUser != null) {
         userName = currentUser.getFullName(); 
         if(userName != null && !userName.isEmpty()){
             userInitial = String.valueOf(userName.charAt(0)).toUpperCase();
+        }
+        if(currentUser.getProfilePic() != null && !currentUser.getProfilePic().trim().isEmpty()) {
+            globalDpUrl = currentUser.getProfilePic(); // Override with user's actual DP
+            hasProfilePic = true;
         }
     }
 
@@ -35,10 +43,19 @@
     AnnouncementDAO annDao = new AnnouncementDAO(DBConnection.getConnection());
     List<Announcement> annList = annDao.getAllAnnouncements(); 
 
-    // --- FETCH TIMETABLE FROM DB (Globally available for this page) ---
+    // --- FETCH DYNAMIC TIMETABLE FOR LOGGED IN STUDENT ---
     String currentDay = LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     TimetableDAO stdDao = new TimetableDAO(DBConnection.getConnection());
-    List<Timetable> todayClasses = stdDao.getTimetableByDay(currentDay);
+    List<Timetable> todayClasses = new ArrayList<>();
+    
+ // Fetch dynamic timetable with strict type conversion
+    if (currentUser != null && currentUser.getSection() != null && !currentUser.getSection().trim().isEmpty()) {
+        String uCourse = String.valueOf(currentUser.getCourse());
+        String uYear = String.valueOf(currentUser.getYear());
+        String uSection = currentUser.getSection();
+        
+        todayClasses = stdDao.getTimetableByDayAndBatch(currentDay, uCourse, uYear, uSection);
+    }
 %>
 
 <!DOCTYPE html>
@@ -123,7 +140,7 @@
             display: flex; flex-direction: column; gap: 20px; 
             padding-right: 5px;
             height: 100%;
-            overflow: hidden; /* Tablet/Desktop no scroll */
+            overflow: hidden;
         }
         
         ::-webkit-scrollbar { width: 8px; }
@@ -143,44 +160,56 @@
         .icon-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--bg-card); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); box-shadow: var(--shadow-soft); cursor: pointer; transition: 0.3s; font-weight: 600; }
         .icon-btn:hover { transform: translateY(-3px); color: var(--accent-color); }
 
-        /* --- LAYOUT FIXES FOR NO-SCROLL DESKTOP --- */
-        .new-layout { 
-            display: flex; flex-direction: column; gap: 20px; 
-            flex: 1; 
-            min-height: 0; 
-        }
+        .new-layout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; flex: 1; overflow-y: auto; padding-bottom: 20px; align-content: start; }
+        .announcement-wrapper { grid-column: 1 / 3; grid-row: 1; border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow-soft); position: relative; min-height: 225px; height: 100%; }
+        .dashboard-card { background: var(--bg-card); border-radius: var(--border-radius); padding: 25px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; height: 100%; }
         
-        .row-top { display: flex; gap: 25px; flex: 1.1; min-height: 0; }
-        .row-middle { display: flex; gap: 25px; flex: 1; min-height: 0; }
-
-        .announcement-wrapper { flex: 6.5; border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow-soft); position: relative; height: 100%; }
-        .library-wrapper { flex: 3.5; background: var(--bg-card); border-radius: var(--border-radius); box-shadow: var(--shadow-soft); padding: 25px; display: flex; flex-direction: column; height: 100%; }
-
-        .timetable-card { flex: 4; background: var(--bg-card); border-radius: var(--border-radius); padding: 25px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; height: 100%; }
-        .pills-container { flex: 2; display: flex; flex-direction: column; gap: 15px; justify-content: space-between; height: 100%; }
-        .clubs-card { flex: 4; background: var(--bg-card); border-radius: var(--border-radius); padding: 25px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; height: 100%; }
-
+        .quick-actions-card { grid-column: 3; grid-row: 1; }
+        .timetable-card { grid-column: 1; grid-row: 2 / 4; }
+        .academic-snapshot-card { grid-column: 2; grid-row: 2; }
+        .reminders-card { grid-column: 3; grid-row: 2; }
+        .important-announcements-card { grid-column: 2; grid-row: 3; }
+        
         .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-shrink: 0; }
         .widget-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
         .view-all { font-size: 12px; color: var(--text-secondary); cursor: pointer; } .view-all:hover { color: var(--accent-color); }
 
-        .tt-list-container, .club-list-container { flex-grow: 1; overflow-y: auto; padding-right: 5px; }
+        .tt-list-container { flex-grow: 1; overflow-y: auto; padding-right: 5px; }
 
-        .nav-pill { 
-            background: #E8EBF3; color: #555; text-decoration: none; 
-            border-radius: 18px; text-align: center; font-weight: 600; font-size: 14px;
-            transition: 0.3s; display: flex; align-items: center; justify-content: center; 
-            flex: 1; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        }
-        .nav-pill:hover { background: var(--text-primary); color: white; transform: scale(1.02); }
+        .quick-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; flex-grow: 1; }
+        .qa-item { background: #F8F9FC; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 15px; text-decoration: none; color: var(--text-primary); font-weight: 600; font-size: 13px; transition: 0.3s; text-align: center; }
+        .qa-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); color: var(--accent-color); background: white; border: 1px solid var(--accent-color); }
+        .qa-icon { width: 40px; height: 40px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent-color); font-size: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
 
-        .tt-row { display: flex; gap: 15px; margin-bottom: 12px; align-items: center; padding: 10px; border-radius: 12px; background: #F8F9FC; }
+        .tt-row { display: flex; gap: 15px; margin-bottom: 12px; align-items: center; padding: 10px; border-radius: 12px; background: #F8F9FC; border-left: 4px solid #E3F2FD;}
         .tt-time { font-size: 12px; font-weight: 700; color: var(--accent-color); width: 60px; }
         .tt-sub { font-size: 14px; font-weight: 600; color: var(--text-primary); }
         .tt-loc { font-size: 11px; color: var(--text-secondary); margin-left: auto; }
 
-        .club-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
-        .club-icon { width: 40px; height: 40px; background: #E3F2FD; color: #2196F3; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;}
+        .snapshot-content { display: flex; align-items: center; justify-content: space-between; flex-grow: 1; }
+        .circular-chart { display: block; margin: 0 auto; max-width: 100px; max-height: 100px; }
+        .circle-bg { fill: none; stroke: #eee; stroke-width: 3.8; }
+        .circle { fill: none; stroke-width: 2.8; stroke-linecap: round; animation: progress 1s ease-out forwards; }
+        @keyframes progress { 0% { stroke-dasharray: 0 100; } }
+        .circular-chart.primary .circle { stroke: #2196F3; }
+        .percentage { fill: var(--text-primary); font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.35em; text-anchor: middle; }
+        
+        .snapshot-details { display: flex; flex-direction: column; gap: 15px; }
+        .snap-item { display: flex; flex-direction: column; }
+        .snap-label { font-size: 12px; color: var(--text-secondary); }
+        .snap-val { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+
+        .reminder-item { background: #FFF9F2; border-left: 4px solid var(--warning-color); padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .reminder-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 5px; }
+        .reminder-time { font-size: 12px; color: var(--text-secondary); }
+        
+        .announcement-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #eee; align-items: center; }
+        .announcement-item:last-child { border-bottom: none; }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; color: white; }
+        .badge-urgent { background: var(--danger-color); }
+        .badge-exam { background: #2196F3; }
+        .badge-event { background: var(--success-color); }
+        .ann-text { font-size: 14px; font-weight: 500; color: var(--text-primary); }
 
         .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: 0.8s; }
         .slide.active { opacity: 1; }
@@ -192,7 +221,6 @@
         .nav-arrow { background: rgba(255,255,255,0.2); width: 40px; height: 40px; border-radius: 50%; display:flex; align-items:center; justify-content:center; color:white; cursor:pointer; backdrop-filter: blur(5px); }
         .nav-arrow:hover { background: white; color: black; }
         
-        /* --- TIMETABLE MODAL CSS --- */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
         .modal-box { background: var(--bg-card); width: 90%; max-width: 500px; border-radius: var(--border-radius); padding: 30px; box-shadow: var(--shadow-deep); position: relative; animation: slideDown 0.3s ease-out; }
         @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -200,24 +228,12 @@
         .modal-close:hover { color: var(--danger-color); transform: scale(1.1); }
         .modal-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
 
-        /* ======== COLLEGE REINFORCEMENT RESPONSIVE FIXES ======== */
-
         @media screen and (max-width: 1024px) {
             body { padding: 10px; gap: 10px; }
-            .main-content { overflow-y: auto; } /* Enable scroll for mobile/small screens */
-            .new-layout { flex: none; display: block; height: auto; overflow: visible; }
-            .row-top, .row-middle { 
-                flex-direction: column; 
-                height: auto; 
-                display: flex;
-                gap: 20px;
-                margin-bottom: 20px;
-            }
-            .announcement-wrapper { height: 250px; }
-            .library-wrapper, .timetable-card, .clubs-card { height: auto; min-height: 250px; }
-            .announcement-wrapper, .library-wrapper, .timetable-card, .pills-container, .clubs-card { width: 100%; flex: none; }
-            .pills-container { flex-direction: row; flex-wrap: wrap; gap: 15px; height: auto;}
-            .nav-pill { flex: 1 1 45%; height: 60px; min-height: 60px; }
+            .main-content { overflow-y: auto; } 
+            .new-layout { grid-template-columns: 1fr; height: auto; overflow: visible; }
+            .announcement-wrapper, .quick-actions-card, .timetable-card, .academic-snapshot-card, .reminders-card, .important-announcements-card { grid-column: span 1; grid-row: auto; }
+            .announcement-wrapper { min-height: 200px; height: 200px; }
             .header { flex-wrap: wrap; gap: 15px; }
             .search-bar { width: 100%; max-width: 100%; }
         }
@@ -225,55 +241,36 @@
         @media screen and (max-width: 768px) {
             .slide-content { width: 100%; padding: 20px; }
             .slide-content h2 { font-size: 24px; }
-            .sidebar:not(.collapsed) {
-                position: absolute;
-                z-index: 1000;
-                height: 100%;
-            }
+            .sidebar:not(.collapsed) { position: absolute; z-index: 1000; height: 100%; }
         }
         
-        /* --- PROFILE DROPDOWN CSS --- */
         .profile-section { position: relative; } 
-        .profile-trigger { cursor: pointer; position: relative; }
+        .profile-trigger { cursor: pointer; position: relative; overflow: hidden; padding: 0; }
+        .profile-trigger img { width: 100%; height: 100%; object-fit: cover; }
 
         .profile-dropdown {
-            display: none; 
-            position: absolute;
-            top: calc(100% + 15px);
-            right: 0;
-            width: 320px;
-            background: var(--bg-card);
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow-deep);
-            z-index: 101; 
-            padding: 25px;
-            overflow: hidden;
-            animation: slideDown 0.3s ease-out; 
+            display: none; position: absolute; top: calc(100% + 15px); right: 0; width: 320px;
+            background: var(--bg-card); border-radius: var(--border-radius); box-shadow: var(--shadow-deep);
+            z-index: 101; padding: 25px; overflow: hidden; animation: slideDown 0.3s ease-out; 
         }
         
         .profile-dropdown.active { display: block; }
 
-        .dropdown-header {
-            display: flex; align-items: center; gap: 15px; margin-bottom: 20px;
-            padding-bottom: 20px; border-bottom: 2px solid #eee;
-        }
+        .dropdown-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 2px solid #eee; }
         
         .profile-circle {
-            width: 60px; height: 60px; border-radius: 50%; color: white;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 24px; box-shadow: var(--shadow-soft);
+            width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; 
+            justify-content: center; font-weight: 700; font-size: 24px; box-shadow: var(--shadow-soft);
+            overflow: hidden; padding: 0;
         }
+        .profile-circle img { width: 100%; height: 100%; object-fit: cover; }
         
         .user-details { display: flex; flex-direction: column; }
         .user-name { font-size: 20px; font-weight: 700; color: var(--text-primary); word-break: break-all; }
 
         .dropdown-links { list-style: none; width: 100%; display: flex; flex-direction: column; gap: 10px; }
         
-        .dropdown-links a {
-            display: flex; align-items: center; gap: 15px; padding: 15px 20px; color: #555;
-            text-decoration: none; font-weight: 500; font-size: 14px;
-            border-radius: 16px; transition: all 0.3s ease; position: relative;
-        }
+        .dropdown-links a { display: flex; align-items: center; gap: 15px; padding: 15px 20px; color: #555; text-decoration: none; font-weight: 500; font-size: 14px; border-radius: 16px; transition: all 0.3s ease; position: relative; }
         
         .dropdown-links a:hover { background: var(--accent-tint); color: var(--accent-color); transform: scale(1.02); }
         .dropdown-links i:not(.arrow-right) { font-size: 18px; width: 20px; text-align: center; color: var(--text-secondary); transition: 0.3s; }
@@ -281,9 +278,109 @@
         .arrow-right { margin-left: auto; font-size: 12px; color: var(--text-secondary); transition: 0.3s; }
         .dropdown-links a:hover .arrow-right { color: var(--accent-color); transform: translateX(3px); }
 
+        /* --- PROFILE NEW CSS WITH AESTHETIC BACKGROUND --- */
+        #profile { 
+            height: 100%; 
+            overflow-y: auto; 
+            padding-bottom: 30px; 
+        }
+        .profile-wrapper { 
+            position: relative;
+            background: linear-gradient(135deg, #fdfdfd 0%, #f0f2f5 100%);
+            min-height: 100%;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .profile-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -150px; right: -100px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(211,47,47,0.04) 0%, rgba(211,47,47,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+        }
+        .profile-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: -100px; left: -100px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(43,54,116,0.04) 0%, rgba(43,54,116,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+        }
+        .profile-heading { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 40px; position: relative; z-index: 2;}
+        
+        .profile-card-container { display: flex; justify-content: center; position: relative; z-index: 2;}
+        .profile-card { background: white; width: 100%; max-width: 800px; border-radius: var(--border-radius); box-shadow: var(--shadow-deep); padding: 70px 40px 40px; position: relative; margin-bottom: 50px; }
+        
+        .dp-wrapper { position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 120px; height: 120px; z-index: 10; }
+        
+        .dp-container { width: 100%; height: 100%; border-radius: 50%; border: 4px solid white; box-shadow: var(--shadow-soft); background: #eee; overflow: hidden; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+        .dp-container:hover { opacity: 0.9; }
+        .dp-container img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .edit-dp-btn { position: absolute; bottom: 0px; right: 0px; background: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow-soft); color: var(--text-secondary); z-index: 10; border: 1px solid #eee; transition: 0.3s; }
+        .edit-dp-btn:hover { color: var(--accent-color); }
+        
+        .profile-form-group { display: flex; align-items: center; justify-content: space-between; padding: 15px; border: 1px solid #eee; border-radius: 12px; margin-bottom: 15px; background: #fafafa; transition: 0.3s; }
+        .profile-form-group label { font-weight: 600; color: var(--text-primary); font-size: 14px; width: 120px; flex-shrink: 0; }
+        .profile-form-group input { border: none; background: transparent; font-size: 14px; color: var(--text-primary); width: 100%; outline: none; transition: 0.3s; }
+        
+        /* Editable Input Styling */
+        .editable-input[readonly] { cursor: not-allowed; opacity: 0.7; }
+        .editable-input:not([readonly]) { background: white; padding: 5px 10px; border-radius: 5px; border: 1px solid var(--accent-color); box-shadow: 0 0 5px rgba(211,47,47,0.1); cursor: text; opacity: 1; }
+        
+        .profile-form-group .icon { color: var(--text-secondary); cursor: pointer; transition: 0.3s; padding: 5px; }
+        .profile-form-group .icon:hover { color: var(--accent-color); }
+        
+        .tooltip-icon { position: relative; }
+        .tooltip-icon:hover::after { content: "Fixed details cannot be edited. Contact Academic Office."; position: absolute; bottom: 120%; right: 0; background: #333; color: white; padding: 5px 10px; border-radius: 5px; font-size: 11px; white-space: nowrap; z-index: 50; }
+
+        .btn-actions { display: flex; justify-content: center; gap: 20px; margin-top: 30px; flex-wrap: wrap; }
+        .btn-save { background: var(--accent-gradient); color: white; border: none; padding: 12px 40px; border-radius: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(211,47,47,0.3); transition: 0.3s; }
+        .btn-save:hover { transform: translateY(-2px); }
+        .btn-pwd { background: white; color: var(--text-primary); border: 2px solid #eee; padding: 10px 30px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-pwd:hover { border-color: var(--text-secondary); }
+
+        .fixed-request-btn { position: absolute; bottom: 20px; right: 20px; background: white; color: var(--text-secondary); border: 1px solid #ddd; padding: 10px 20px; border-radius: 30px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-soft); transition: 0.3s; z-index: 2; }
+        .fixed-request-btn:hover { color: var(--text-primary); border-color: var(--text-primary); }
+
+        /* Full Image Modal */
+        #imgViewerModal .modal-box { background: transparent; box-shadow: none; max-width: 600px; text-align: center; }
+        #fullDpImage { max-width: 100%; border-radius: 20px; border: 5px solid white; box-shadow: var(--shadow-deep); }
+        #imgViewerModal .modal-close { color: white; right: 0; top: -30px; font-size: 25px; }
+
     </style>
 </head>
 <body>
+
+    <% if (currentUser != null && (currentUser.getSection() == null || currentUser.getSection().trim().isEmpty())) { %>
+        <div class="modal-overlay strict-modal" style="display:flex; z-index: 9999; backdrop-filter: blur(10px);">
+            <div class="modal-box" style="text-align: center;">
+                <div class="modal-title" style="color: var(--danger-color);">⚠️ Action Required</div>
+                <p style="font-size: 14px; margin-bottom: 20px;">You haven't assigned a section yet. Please select your section to proceed. <br><b>Disclaimer: Once selected, your section cannot be edited.</b></p>
+                
+                <form action="SaveSectionServlet" method="POST">
+                    <select name="section" required style="width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 12px; border: 1px solid #ccc;">
+                        <option value="" disabled selected>Select Section (A to I)</option>
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                        <option value="D">Section D</option>
+                        <option value="E">Section E</option>
+                        <option value="F">Section F</option>
+                        <option value="G">Section G</option>
+                        <option value="H">Section H</option>
+                        <option value="I">Section I</option>
+                    </select>
+                    <button type="submit" style="background: var(--accent-color); color: white; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; width: 100%; font-weight: 600;">Confirm Section</button>
+                </form>
+            </div>
+        </div>
+    <% } %>
 
     <div class="sidebar" id="sidebar">
         <div class="logo-container" id="sidebarToggle">
@@ -319,14 +416,22 @@
                 
                 <div class="icon-btn"><i class="fa-solid fa-bell"></i></div> 
                 <div class="profile-section">
-                    <div class="icon-btn profile-trigger" style="background: var(--accent-color); color: white;" id="profileTrigger" onclick="toggleProfileDropdown()">
-                        <%= userInitial %>
+                    <div class="icon-btn profile-trigger" id="profileTrigger" onclick="toggleProfileDropdown()" style="<%= !hasProfilePic ? "background: var(--accent-color); color: white; border: none; font-size: 20px; font-weight: bold;" : "border: 2px solid white;" %>">
+                        <% if(hasProfilePic) { %>
+                            <img src="<%= globalDpUrl %>" alt="User">
+                        <% } else { %>
+                            <span><%= userInitial %></span>
+                        <% } %>
                     </div>
                     
                     <div class="profile-dropdown" id="profileDropdown">
                         <div class="dropdown-header">
-                            <div class="profile-circle" style="background: var(--accent-color);">
-                                <%= userInitial %>
+                            <div class="profile-circle" style="<%= !hasProfilePic ? "background: var(--accent-color); color: white; border: 2px solid white;" : "border: 2px solid var(--accent-color); background: white;" %>">
+                                <% if(hasProfilePic) { %>
+                                    <img src="<%= globalDpUrl %>" alt="User">
+                                <% } else { %>
+                                    <span><%= userInitial %></span>
+                                <% } %>
                             </div>
                             <div class="user-details">
                                 <span class="user-name"><%= userName %></span>
@@ -346,132 +451,271 @@
 
         <div id="dashboard" class="content-section new-layout">
             
-            <div class="row-top">
-                <div class="announcement-wrapper">
-                    <% 
-                    if(annList != null && !annList.isEmpty()) {
-                        boolean isFirst = true;
-                        for(Announcement ann : annList) {
-                            String activeClass = isFirst ? "active" : "";
-                            isFirst = false;
-                            String imgUrl = ann.getImageName();
-                            if(imgUrl == null || imgUrl.isEmpty()) imgUrl = "images/default_banner.jpg";
-                    %>
-                        <div class="slide <%= activeClass %>" style="background-image: url('<%= imgUrl %>');">
-                            <div class="slide-overlay"></div> 
-                            <div class="slide-content">
-                                <h2><%= ann.getTitle() %></h2>
-                                <p><%= ann.getSubtitle() %></p>
-                                <button class="btn-slide">Check Details</button>
-                            </div>
+            <!-- Hero Announcement -->
+            <div class="announcement-wrapper">
+                <% 
+                if(annList != null && !annList.isEmpty()) {
+                    boolean isFirst = true;
+                    for(Announcement ann : annList) {
+                        String activeClass = isFirst ? "active" : "";
+                        isFirst = false;
+                        String imgUrl = ann.getImageName();
+                        if(imgUrl == null || imgUrl.isEmpty()) imgUrl = "images/default_banner.jpg";
+                %>
+                    <div class="slide <%= activeClass %>" style="background-image: url('<%= imgUrl %>');">
+                        <div class="slide-overlay"></div> 
+                        <div class="slide-content">
+                            <h2><%= ann.getTitle() %></h2>
+                            <p><%= ann.getSubtitle() %></p>
+                            <button class="btn-slide">Check Details</button>
                         </div>
-                    <% 
-                        }
-                    } else { 
-                    %>
-                        <div class="slide active" style="background-image: url('images/default_banner.jpg');">
-                            <div class="slide-overlay"></div>
-                            <div class="slide-content">
-                                <h2>Welcome Back!</h2>
-                                <p>Stay updated with the latest college news.</p>
-                            </div>
-                        </div>
-                    <% } %>
-
-                    <div class="slider-nav">
-                        <div class="nav-arrow" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i></div>
-                        <div class="nav-arrow" onclick="changeSlide(1)"><i class="fa-solid fa-chevron-right"></i></div>
                     </div>
+                <% 
+                    }
+                } else { 
+                %>
+                    <div class="slide active" style="background-image: url('images/default_banner.jpg');">
+                        <div class="slide-overlay"></div>
+                        <div class="slide-content">
+                            <h2>Welcome Back!</h2>
+                            <p>Stay updated with the latest college news.</p>
+                        </div>
+                    </div>
+                <% } %>
+
+                <div class="slider-nav">
+                    <div class="nav-arrow" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i></div>
+                    <div class="nav-arrow" onclick="changeSlide(1)"><i class="fa-solid fa-chevron-right"></i></div>
                 </div>
+            </div>
 
-                <div class="library-wrapper">
-                    <div class="widget-header">
-                        <span class="widget-title">Library Updates</span>
-                        <i class="fa-solid fa-book" style="color: var(--text-secondary);"></i>
+            <!-- Quick Actions -->
+            <div class="dashboard-card quick-actions-card">
+                <div class="widget-header">
+                    <span class="widget-title">Quick Actions</span>
+                </div>
+                <div class="quick-actions-grid">
+                    <a href="${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf" target="_blank" class="qa-item">
+                        <div class="qa-icon" style="color: #2196F3; background: #E3F2FD;"><i class="fa-solid fa-file-lines"></i></div>
+                        <span>Syllabus</span>
+                    </a>
+                    <a href="${pageContext.request.contextPath}/docs/academic_calendar_2026.pdf" target="_blank" class="qa-item">
+                        <div class="qa-icon" style="color: #FF9800; background: #FFF3E0;"><i class="fa-regular fa-calendar"></i></div>
+                        <span>Academic Calendar</span>
+                    </a>
+                    <a href="https://haldwani.gehu.in/pyqs/" target="_blank" class="qa-item">
+                        <div class="qa-icon" style="color: #9C27B0; background: #F3E5F5;"><i class="fa-solid fa-file-pdf"></i></div>
+                        <span>PYQs</span>
+                    </a>
+                    <a href="https://forms.gle/ZYB3xxiStFcTFw618" target="_blank" class="qa-item">
+                        <div class="qa-icon" style="color: #4CAF50; background: #E8F5E9;"><i class="fa-solid fa-book"></i></div>
+                        <span>Notes</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Timetable -->
+            <div class="dashboard-card timetable-card">
+                <div class="widget-header">
+                    <span class="widget-title">Today's Timetable</span>
+                    <span class="view-all" onclick="openTTModal()">View Full</span>
+                </div>
+                
+                <div class="tt-list-container">
+                    <%
+                        if(currentUser == null || currentUser.getSection() == null || currentUser.getSection().trim().isEmpty()) {
+                    %>
+                            <div class="text-center py-4 text-muted" style="font-size: 13px; text-align:center;">Please complete your profile to view Timetable.</div>
+                    <%
+                        } else if("Sunday".equalsIgnoreCase(currentDay)) {
+                    %>
+                        <div style="display: flex; justify-content: center; align-items: center; height: 100%; flex-direction: column;">
+                            <i class="fa-solid fa-mug-hot" style="font-size: 40px; color: #D32F2F; margin-bottom: 15px; opacity: 0.8;"></i>
+                            <div style="font-size: 20px; font-weight: 700; color: var(--text-primary);">Holiday</div>
+                            <div style="font-size: 13px; color: var(--text-secondary);">Enjoy your Sunday!</div>
+                        </div>
+                    <%
+                        } else if(todayClasses != null && !todayClasses.isEmpty()) {
+                            int count = 0;
+                            for(Timetable cls : todayClasses) {
+                                if(count < 4) { 
+                    %>
+                            <div class="tt-row">
+                                <div class="tt-time"><%= cls.getStartTime() %></div> 
+                                <div class="tt-sub">
+                                    <%= cls.getSubjectName() %><br>
+                                    <span style="font-size: 11px; color: var(--text-secondary); font-weight: normal;"><%= cls.getLocation() %></span>
+                                </div> 
+                            </div>
+                    <%
+                                }
+                                count++;
+                            }
+                            if(todayClasses.size() > 4) {
+                    %>
+                            <div style="text-align: center; font-size: 12px; color: var(--accent-color); margin-top: 15px; font-weight: 600; cursor: pointer;" onclick="openTTModal()">
+                                + <%= (todayClasses.size() - 4) %> more classes (View Full)
+                            </div>
+                    <%
+                            }
+                        } else {
+                    %>
+                            <div class="text-center py-4 text-muted" style="font-size: 13px; text-align:center;">No classes scheduled for today.</div>
+                    <%
+                        }
+                    %>
+                </div>
+            </div>
+
+            <!-- Academic Snapshot -->
+            <div class="dashboard-card academic-snapshot-card">
+                <div class="widget-header">
+                    <span class="widget-title">Academic Snapshot</span>
+                </div>
+                <div class="snapshot-content">
+                    <div style="flex: 1; display: flex; justify-content: center;">
+                        <svg viewBox="0 0 36 36" class="circular-chart primary">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" stroke-dasharray="87, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <text x="18" y="20.35" class="percentage">87%</text>
+                        </svg>
                     </div>
-                    <div style="flex-grow:1; display:flex; flex-direction:column; gap:15px; justify-content:center; align-items:center; text-align:center; color: var(--text-secondary);">
-                        <i class="fa-solid fa-book-open-reader" style="font-size: 40px; opacity:0.3;"></i>
-                        <p style="font-size:13px;">No new books due soon.</p>
-                        <a href="#" style="font-size:12px; font-weight:600; color:var(--accent-color); text-decoration:none;">Browse Catalog</a>
+                    <div class="snapshot-details" style="flex: 1;">
+                        <div class="snap-item">
+                            <span class="snap-label">Attendance:</span>
+                            <span class="snap-val">87%</span>
+                        </div>
+                        <div class="snap-item">
+                            <span class="snap-label">GPA:</span>
+                            <span class="snap-val">3.8</span>
+                        </div>
+                        <div class="snap-item">
+                            <span class="snap-label">Pending Assignments:</span>
+                            <span class="snap-val">4</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="row-middle">
-                <div class="timetable-card">
-                    <div class="widget-header">
-                        <span class="widget-title">Today's Time Table</span>
-                        <span class="view-all" onclick="openTTModal()">View Full</span>
+            <!-- Reminders Widget -->
+            <div class="dashboard-card reminders-card">
+                <div class="widget-header">
+                    <span class="widget-title">Reminders Widget</span>
+                </div>
+                <div style="overflow-y: auto; flex-grow: 1; padding-right: 5px;">
+                    <div class="reminder-item">
+                        <div class="reminder-title">Project Submission</div>
+                        <div class="reminder-time">Tomorrow, 11:59 PM</div>
                     </div>
-                    
-                    <div class="tt-list-container">
-                        <%
-                            if("Sunday".equalsIgnoreCase(currentDay)) {
-                        %>
-                            <div style="display: flex; justify-content: center; align-items: center; height: 100%; flex-direction: column;">
-                                <i class="fa-solid fa-mug-hot" style="font-size: 40px; color: #D32F2F; margin-bottom: 15px; opacity: 0.8;"></i>
-                                <div style="font-size: 20px; font-weight: 700; color: var(--text-primary);">Holiday</div>
-                                <div style="font-size: 13px; color: var(--text-secondary);">Enjoy your Sunday!</div>
-                            </div>
-                        <%
-                            } else if(todayClasses != null && !todayClasses.isEmpty()) {
-                                int count = 0;
-                                for(Timetable cls : todayClasses) {
-                                    if(count < 4) { 
-                        %>
-                                <div class="tt-row">
-                                    <div class="tt-time"><%= cls.getStartTime() %></div> 
-                                    <div class="tt-sub"><%= cls.getSubjectName() %></div> 
-                                    <div class="tt-loc"><%= cls.getLocation() %></div>
-                                </div>
-                        <%
-                                    }
-                                    count++;
-                                }
-                                if(todayClasses.size() > 4) {
-                        %>
-                                <div style="text-align: center; font-size: 12px; color: var(--accent-color); margin-top: 15px; font-weight: 600; cursor: pointer;" onclick="openTTModal()">
-                                    + <%= (todayClasses.size() - 4) %> more classes (View Full)
-                                </div>
-                        <%
-                                }
-                            } else {
-                        %>
-                                <div class="text-center py-4 text-muted" style="font-size: 13px; text-align:center;">No classes scheduled for today.</div>
-                        <%
-                            }
-                        %>
+                    <div class="reminder-item" style="background: #F4F8FB; border-left-color: #2196F3;">
+                        <div class="reminder-title">Library Book Due</div>
+                        <div class="reminder-time">May 1st</div>
+                    </div>
+                    <div class="reminder-item" style="background: #FDF3F3; border-left-color: var(--danger-color);">
+                        <div class="reminder-title">Hostel Fees</div>
+                        <div class="reminder-time">May 10th</div>
                     </div>
                 </div>
+            </div>
 
-                <div class="pills-container">
-                    <a href="${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf" target="_blank" class="nav-pill">Syllabus</a>
-                    <a href="${pageContext.request.contextPath}/docs/academic_calendar_2026.pdf" target="_blank" class="nav-pill">Academic Calendar</a>
-                    <a href="https://haldwani.gehu.in/pyqs/" target="_blank" class="nav-pill">PYQ's</a>
-                    <a href="https://forms.gle/ZYB3xxiStFcTFw618" target="_blank" class="nav-pill">Notes</a>
+            <!-- Important Announcements -->
+            <div class="dashboard-card important-announcements-card">
+                <div class="widget-header">
+                    <span class="widget-title">Important Announcements</span>
                 </div>
-                
-                <div class="clubs-card">
-                    <div class="widget-header">
-                        <span class="widget-title">Club Activities</span>
-                        <span class="view-all">Join</span>
+                <div style="overflow-y: auto; flex-grow: 1; padding-right: 5px;">
+                    <div class="announcement-item">
+                        <span class="badge badge-urgent">Urgent</span>
+                        <span class="ann-text">Fee Payment Deadline: April 30th</span>
                     </div>
-                    <div class="club-list-container">
-                        <div class="club-item">
-                            <div class="club-icon"><i class="fa-solid fa-code"></i></div>
-                            <div><div style="font-weight:600;">Coding Club Meet</div><div style="font-size:12px; color:var(--text-secondary);">Tomorrow, 4 PM</div></div>
-                        </div>
-                        <div class="club-item" style="border:none;">
-                            <div class="club-icon" style="background:#FFF3E0; color:#FF9800;"><i class="fa-solid fa-camera"></i></div>
-                            <div><div style="font-weight:600;">Photography Walk</div><div style="font-size:12px; color:var(--text-secondary);">Sunday, 7 AM</div></div>
-                        </div>
+                    <div class="announcement-item">
+                        <span class="badge badge-exam">Exam</span>
+                        <span class="ann-text">Mid-Semester Exams Schedule Released</span>
+                    </div>
+                    <div class="announcement-item">
+                        <span class="badge badge-event">Event</span>
+                        <span class="ann-text">Guest Lecture by CEO of TechCorp on May 5th</span>
                     </div>
                 </div>
             </div>
 
         </div>
         
-        <div id="profile" class="content-section" style="display:none;"><h3>Profile Section</h3></div>
+        <div id="profile" class="content-section" style="display:none; padding-right: 0;">
+            <div class="profile-wrapper">
+                <div class="profile-heading">Profile Section</div>
+                
+                <div class="profile-card-container">
+                    <div class="profile-card">
+                        
+                        <form action="UploadProfilePicServlet" method="POST" enctype="multipart/form-data" id="dpForm">
+                            <div class="dp-wrapper">
+                                <div class="dp-container" onclick="<%= hasProfilePic ? "openImageViewer('" + globalDpUrl + "')" : "document.getElementById('dpUpload').click();" %>" style="<%= !hasProfilePic ? "background: var(--accent-color); color: white; font-size: 48px; font-weight: bold;" : "" %>">
+                                    <% if(hasProfilePic) { %>
+                                        <img src="<%= globalDpUrl %>" alt="Profile" id="mainDpImage">
+                                    <% } else { %>
+                                        <span><%= userInitial %></span>
+                                    <% } %>
+                                </div>
+                                <label for="dpUpload" class="edit-dp-btn" title="Update Profile Picture"><i class="fa-solid fa-pen"></i></label>
+                                <input type="file" id="dpUpload" name="profileImage" style="display:none;" onchange="document.getElementById('dpForm').submit();">
+                            </div>
+                        </form>
+
+                        <form action="UpdateProfileDetailsServlet" method="POST" style="margin-top: 10px;">
+                            <div class="profile-form-group">
+                                <label>Name:</label>
+                                <input type="text" value="<%= currentUser != null && currentUser.getFullName() != null ? currentUser.getFullName() : "" %>" readonly>
+                                <i class="fa-solid fa-circle-info icon tooltip-icon"></i>
+                            </div>
+                            <div class="profile-form-group">
+                                <label>Student ID:</label>
+                                <input type="text" value="<%= currentUser != null && currentUser.getRollNumber() != null ? currentUser.getRollNumber() : "" %>" readonly>
+                                <i class="fa-solid fa-circle-info icon tooltip-icon"></i>
+                            </div>
+                            <div class="profile-form-group">
+                                <label>Course:</label>
+                                <input type="text" value="<%= currentUser != null && currentUser.getCourse() != null ? currentUser.getCourse() : "" %>" readonly>
+                                <i class="fa-solid fa-circle-info icon tooltip-icon"></i>
+                            </div>
+                            <div class="profile-form-group">
+                                <label>Year:</label>
+                                <input type="text" value="<%= currentUser != null ? currentUser.getYear() : "" %>" readonly>
+                                <i class="fa-solid fa-circle-info icon tooltip-icon"></i>
+                            </div>
+                            <div class="profile-form-group">
+                                <label>Section:</label>
+                                <input type="text" value="<%= (currentUser != null && currentUser.getSection() != null && !currentUser.getSection().trim().isEmpty()) ? currentUser.getSection() : "Not Assigned" %>" readonly>
+                                <i class="fa-solid fa-circle-info icon tooltip-icon"></i>
+                            </div>
+
+                            <div class="profile-form-group" style="background: white;">
+                                <label>Username:</label>
+                                <input type="text" name="username" id="inpUsername" class="editable-input" value="<%= currentUser != null && currentUser.getUsername() != null ? currentUser.getUsername() : "Username123" %>" required readonly>
+                                <i class="fa-solid fa-pen icon" onclick="enableEdit('inpUsername')"></i>
+                            </div>
+                            <div class="profile-form-group" style="background: white;">
+                                <label>Email:</label>
+                                <input type="email" name="email" id="inpEmail" class="editable-input" value="<%= currentUser != null && currentUser.getEmail() != null ? currentUser.getEmail() : "" %>" required readonly>
+                                <i class="fa-solid fa-pen icon" onclick="enableEdit('inpEmail')"></i>
+                            </div>
+                            <div class="profile-form-group" style="background: white;">
+                                <label>Mobile No:</label>
+                                <input type="text" name="mobileNo" id="inpMobile" class="editable-input" value="<%= currentUser != null && currentUser.getMobileNo() != null ? currentUser.getMobileNo() : "98765XXXXX" %>" required readonly>
+                                <i class="fa-solid fa-pen icon" onclick="enableEdit('inpMobile')"></i>
+                            </div>
+
+                            <div class="btn-actions">
+                                <button type="submit" class="btn-save">Save Changes</button>
+                                <button type="button" class="btn-pwd" onclick="openPwdModal()"><i class="fa-solid fa-lock"></i> Change Password</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <button class="fixed-request-btn"><i class="fa-solid fa-circle-info"></i> Request Change to Fixed Details</button>
+            </div>
+        </div>
+        
         <div id="academic" class="content-section" style="display:none;"><h3>Academic Section</h3></div>
         <div id="library" class="content-section" style="display:none;"><h3>Library Section</h3></div>
     </div>
@@ -502,6 +746,26 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="imgViewerModal">
+        <div class="modal-box">
+            <i class="fa-solid fa-xmark modal-close" onclick="closeImageViewer()"></i>
+            <img src="" id="fullDpImage" alt="Profile Full">
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pwdModal">
+        <div class="modal-box">
+            <i class="fa-solid fa-xmark modal-close" onclick="closePwdModal()"></i>
+            <div class="modal-title" style="font-size:18px;">Change Password</div>
+            <form action="ChangePasswordServlet" method="POST">
+                <input type="password" name="oldPwd" placeholder="Current Password" required style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <input type="password" name="newPwd" placeholder="New Password" required style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <input type="password" name="confirmPwd" placeholder="Confirm New Password" required style="width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 10px; border: 1px solid #ccc;">
+                <button type="submit" class="btn-save" style="width:100%;">Update Password</button>
+            </form>
+        </div>
+    </div>
+
     <script>
         // --- LIVE DATE LOGIC ---
         function updateDate() {
@@ -523,8 +787,13 @@
         // --- SECTION NAVIGATION ---
         function showSection(id, btn) {
             document.querySelectorAll('.content-section').forEach(d => d.style.display = 'none');
-            document.getElementById(id).style.display = 'flex';
-            if(id !== 'dashboard') document.getElementById(id).style.display = 'block';
+            
+            let target = document.getElementById(id);
+            if(id === 'dashboard') {
+                target.style.display = 'flex';
+            } else {
+                target.style.display = 'block';
+            }
             
             document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
             if(btn) btn.classList.add('active');
@@ -542,25 +811,49 @@
         function showSlide(n) {
             slides.forEach(s => s.classList.remove('active'));
             currentSlide = (n + slides.length) % slides.length;
-            slides[currentSlide].classList.add('active');
+            if(slides.length > 0) slides[currentSlide].classList.add('active');
         }
         function changeSlide(n) { showSlide(currentSlide + n); }
-        setInterval(() => { changeSlide(1) }, 5000);
+        if(slides.length > 0) setInterval(() => { changeSlide(1) }, 5000);
         
-        // --- TIMETABLE MODAL LOGIC ---
+        // --- MODAL LOGIC ---
         function openTTModal() { document.getElementById('ttModal').style.display = 'flex'; }
         function closeTTModal() { document.getElementById('ttModal').style.display = 'none'; }
         
-        // --- PROFILE DROPDOWN LOGIC ---
+        function openPwdModal() { document.getElementById('pwdModal').style.display = 'flex'; }
+        function closePwdModal() { document.getElementById('pwdModal').style.display = 'none'; }
+
+        function openImageViewer(src) { 
+            document.getElementById('fullDpImage').src = src;
+            document.getElementById('imgViewerModal').style.display = 'flex'; 
+        }
+        function closeImageViewer() { document.getElementById('imgViewerModal').style.display = 'none'; }
+        
+        // Profile Edit Activation
+        function enableEdit(id) {
+            let el = document.getElementById(id);
+            el.removeAttribute('readonly');
+            el.focus();
+        }
+
+        // Cache Buster for DP 
+        window.addEventListener('load', () => {
+            let dpImg = document.getElementById('mainDpImage');
+            if(dpImg && dpImg.src.includes('cloudinary') && !dpImg.src.includes('?t=')) {
+                dpImg.src = dpImg.src + "?t=" + new Date().getTime();
+            }
+        });
+
         function toggleProfileDropdown() {
             document.getElementById('profileDropdown').classList.toggle('active');
         }
         
         // Window click listener to close modals/dropdowns on clicking outside
         window.addEventListener('click', function(e) {
-            if (e.target == document.getElementById('ttModal')) { 
-                closeTTModal(); 
-            }
+            if (e.target == document.getElementById('ttModal')) closeTTModal(); 
+            if (e.target == document.getElementById('imgViewerModal')) closeImageViewer();
+            if (e.target == document.getElementById('pwdModal')) closePwdModal();
+
             const trigger = document.getElementById('profileTrigger');
             const dropdown = document.getElementById('profileDropdown');
             if (trigger && dropdown && !trigger.contains(e.target) && !dropdown.contains(e.target)) {
@@ -568,6 +861,15 @@
             }
         });
 
+        // Tab Persistence logic
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if(urlParams.get('section') === 'profile') {
+                const profileLink = document.querySelector('a[onclick*="showSection(\\\'profile\\\'"]');
+                if (profileLink) showSection('profile', profileLink);
+                else showSection('profile', null);
+            }
+        });
     </script>
 </body>
 </html>

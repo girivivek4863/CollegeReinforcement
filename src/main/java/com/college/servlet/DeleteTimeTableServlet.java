@@ -15,6 +15,12 @@ import com.college.dao.TimetableDAO;
 public class DeleteTimeTableServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         int id = Integer.parseInt(request.getParameter("id"));
+        
+        // Fetching filter parameters sent from JSP to maintain state
+        String course = request.getParameter("course");
+        String year = request.getParameter("year");
+        String section = request.getParameter("section");
+
         TimetableDAO dao = new TimetableDAO(DBConnection.getConnection());
         boolean f = dao.deleteTimetableEntry(id);
 
@@ -24,6 +30,12 @@ public class DeleteTimeTableServlet extends HttpServlet {
         } else {
             session.setAttribute("failedMsg", "Failed to delete entry.");
         }
-        response.sendRedirect("admin_dashboard.jsp");
+        
+        // Redirecting back with parameters so the admin doesn't lose the current view
+        if (course != null && year != null && section != null) {
+            response.sendRedirect("admin_dashboard.jsp?course=" + course + "&year=" + year + "&section=" + section);
+        } else {
+            response.sendRedirect("admin_dashboard.jsp");
+        }
     }
 }

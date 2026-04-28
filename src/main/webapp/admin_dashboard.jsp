@@ -11,6 +11,11 @@
         response.sendRedirect("admin_login.jsp");
         return;
     }
+
+    // Fetching filter parameters for Timetable
+    String selectedCourse = request.getParameter("course");
+    String selectedYear = request.getParameter("year");
+    String selectedSection = request.getParameter("section");
 %>
 
 <!DOCTYPE html>
@@ -18,7 +23,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard - GEHU</title>
+<title>Admin TimeTable - GEHU</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -207,7 +212,7 @@
     
     <div class="nav-links">
         <a class="nav-link active" onclick="showSection('admin-main', this)">
-            <i class="fas fa-home"></i> Dashboard
+            <i class="fas fa-calendar-alt"></i> TimeTable
         </a>
         <a class="nav-link" onclick="showSection('requests', this)">
             <i class="fas fa-user-clock"></i> Pending Requests
@@ -230,8 +235,8 @@
     
     <div class="header-box d-flex justify-content-between align-items-center">
         <div>
-            <h2>Dashboard</h2>
-            <p class="text-muted">Manage students and campus updates.</p>
+            <h2>TimeTable & Management</h2>
+            <p class="text-muted">Manage student timetables, approvals, and campus updates.</p>
         </div>
         <div><span class="badge bg-danger rounded-pill px-3 py-2">Admin Mode</span></div>
     </div>
@@ -252,78 +257,157 @@
     <div id="admin-main" class="card-box active-section">
         <h5 class="fw-bold mb-4 text-secondary">Manage Student Time Table</h5>
 
-        <div class="border p-4 rounded bg-white shadow-sm mb-5">
-            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-plus-circle me-2"></i>Add Class Schedule</h6>
-            <form action="AddTimeTableServlet" method="post" class="row g-3">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="border p-4 rounded bg-white shadow-sm" style="position: relative; z-index: 0;">
+                    <h6 class="fw-bold text-dark mb-3"><i class="fas fa-calendar-day me-2"></i>Manage Holidays (Click Date to Toggle)</h6>
+                    <div id="calendar" style="max-height: 500px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="border p-4 rounded bg-light mb-4 shadow-sm position-relative" style="z-index: 1;">
+            <h6 class="fw-bold text-dark mb-3"><i class="fas fa-filter me-2"></i>Select Batch to View/Manage Timetable</h6>
+            <form action="admin_dashboard.jsp" method="get" class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted">Day of Week</label>
-                    <select name="dayOfWeek" class="form-select" required>
-                        <option value="" disabled selected>Select Day</option>
-                        <option value="Monday">Monday</option>
-                        <option value="Tuesday">Tuesday</option>
-                        <option value="Wednesday">Wednesday</option>
-                        <option value="Thursday">Thursday</option>
-                        <option value="Friday">Friday</option>
-                        <option value="Saturday">Saturday</option>
+                    <select name="course" class="form-select" required>
+                        <option value="" disabled <%= selectedCourse == null ? "selected" : "" %>>Select Course</option>
+                        <option value="B.Tech CSE" <%= "B.Tech CSE".equals(selectedCourse) ? "selected" : "" %>>B.Tech CSE</option>
+                        <option value="B.Tech IT" <%= "B.Tech IT".equals(selectedCourse) ? "selected" : "" %>>B.Tech IT</option>
+                        <option value="B.Tech ECE" <%= "B.Tech ECE".equals(selectedCourse) ? "selected" : "" %>>B.Tech ECE</option>
+                        <option value="B.Tech Mechanical" <%= "B.Tech Mechanical".equals(selectedCourse) ? "selected" : "" %>>B.Tech Mechanical</option>
+                        <option value="B.Tech Civil" <%= "B.Tech Civil".equals(selectedCourse) ? "selected" : "" %>>B.Tech Civil</option>
+                        <option value="BCA" <%= "BCA".equals(selectedCourse) ? "selected" : "" %>>BCA</option>
+                        <option value="BCA (Data Science)" <%= "BCA (Data Science)".equals(selectedCourse) ? "selected" : "" %>>BCA (Data Science)</option>
+                        <option value="MCA" <%= "MCA".equals(selectedCourse) ? "selected" : "" %>>MCA</option>
+                        <option value="BBA" <%= "BBA".equals(selectedCourse) ? "selected" : "" %>>BBA</option>
+                        <option value="MBA" <%= "MBA".equals(selectedCourse) ? "selected" : "" %>>MBA</option>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted">Start Time</label>
-                    <input type="text" name="startTime" class="form-control" placeholder="09:00" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-bold text-muted">Subject Name</label>
-                    <input type="text" name="subjectName" class="form-control" placeholder="Operating Systems" required>
+                <div class="col-md-3">
+                    <select name="year" class="form-select" required>
+                        <option value="" disabled <%= selectedYear == null ? "selected" : "" %>>Select Year</option>
+                        <option value="1" <%= "1".equals(selectedYear) ? "selected" : "" %>>1st Year</option>
+                        <option value="2" <%= "2".equals(selectedYear) ? "selected" : "" %>>2nd Year</option>
+                        <option value="3" <%= "3".equals(selectedYear) ? "selected" : "" %>>3rd Year</option>
+                        <option value="4" <%= "4".equals(selectedYear) ? "selected" : "" %>>4th Year</option>
+                    </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted">Class/Location</label>
-                    <input type="text" name="location" class="form-control" placeholder="Lab 3" required>
+                    <select name="section" class="form-select" required>
+                        <option value="" disabled <%= selectedSection == null ? "selected" : "" %>>Select Section</option>
+                        <option value="A" <%= "A".equals(selectedSection) ? "selected" : "" %>>A</option>
+                        <option value="B" <%= "B".equals(selectedSection) ? "selected" : "" %>>B</option>
+                        <option value="C" <%= "C".equals(selectedSection) ? "selected" : "" %>>C</option>
+                        <option value="D" <%= "D".equals(selectedSection) ? "selected" : "" %>>D</option>
+                        <option value="E" <%= "E".equals(selectedSection) ? "selected" : "" %>>E</option>
+                        <option value="F" <%= "F".equals(selectedSection) ? "selected" : "" %>>F</option>
+                        <option value="G" <%= "G".equals(selectedSection) ? "selected" : "" %>>G</option>
+                        <option value="H" <%= "H".equals(selectedSection) ? "selected" : "" %>>H</option>
+                        <option value="I" <%= "I".equals(selectedSection) ? "selected" : "" %>>I</option>
+                    </select>
                 </div>
-                <div class="col-12 mt-3">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Add to Time Table</button>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-dark w-100"><i class="fas fa-search me-2"></i>Load TimeTable</button>
                 </div>
             </form>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h6 class="fw-bold m-0 text-secondary">Current Time Table Records</h6>
-        </div>
-        <div class="table-responsive">
-            <table class="custom-table">
-                <thead>
-                    <tr>
-                        <th>Day</th>
-                        <th>Time</th>
-                        <th>Subject</th>
-                        <th>Location</th>
-                        <th class="text-end">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <%
-                        TimetableDAO ttDao = new TimetableDAO(DBConnection.getConnection());
-                        List<Timetable> ttList = ttDao.getAllTimetableEntries();
-                        if(ttList != null && !ttList.isEmpty()) {
-                            for(Timetable t : ttList) {
-                    %>
-                    <tr>
-                        <td class="fw-bold text-dark"><%= t.getDayOfWeek() %></td>
-                        <td class="fw-bold text-danger"><%= t.getStartTime() %></td>
-                        <td class="fw-bold"><%= t.getSubjectName() %></td>
-                        <td class="small text-muted"><%= t.getLocation() %></td>
-                        <td class="text-end">
-                            <a href="DeleteTimeTableServlet?id=<%= t.getId() %>" class="btn btn-danger btn-sm px-3">
-                                <i class="fas fa-trash-alt"></i> Delete
-                            </a>
-                        </td>
-                    </tr>
-                    <%      }
-                        } else { %>
-                    <tr><td colspan="5" class="text-center py-4 text-muted">No timetable entries found.</td></tr>
-                    <%  } %>
-                </tbody>
-            </table>
-        </div>
+        <% if (selectedCourse != null && selectedYear != null && selectedSection != null) { %>
+            
+            <div class="border p-4 rounded bg-white shadow-sm mb-5 border-start border-4 border-primary">
+                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-plus-circle me-2"></i>Add Schedule for <%= selectedCourse %> (Year <%= selectedYear %>, Sec <%= selectedSection %>)</h6>
+                <form action="AddTimeTableServlet" method="post" class="row g-3">
+                    <input type="hidden" name="course" value="<%= selectedCourse %>">
+                    <input type="hidden" name="year" value="<%= selectedYear %>">
+                    <input type="hidden" name="section" value="<%= selectedSection %>">
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-muted">Day of Week</label>
+                        <select name="dayOfWeek" class="form-select" required>
+                            <option value="" disabled selected>Select Day</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold text-muted">Start Time</label>
+                        <input type="text" name="startTime" class="form-control" placeholder="10:30 AM" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold text-muted">End Time</label>
+                        <input type="text" name="endTime" class="form-control" placeholder="11:20 AM" required>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold text-muted">Subject Name</label>
+                        <input type="text" name="subjectName" class="form-control" placeholder="Data Structures" required>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold text-muted">Professor Name</label>
+                        <input type="text" name="professorName" class="form-control" placeholder="Prof. Sharma" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">Class/Location</label>
+                        <input type="text" name="location" class="form-control" placeholder="Room 302" required>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save me-2"></i>Add to Time Table</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold m-0 text-secondary">Current Records (<%= selectedCourse %>, Yr <%= selectedYear %>, Sec <%= selectedSection %>)</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Subject</th>
+                            <th>Location</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <%
+                            TimetableDAO ttDao = new TimetableDAO(DBConnection.getConnection());
+                            List<Timetable> ttList = ttDao.getTimetableByFilter(selectedCourse, selectedYear, selectedSection);
+                            if(ttList != null && !ttList.isEmpty()) {
+                                for(Timetable t : ttList) {
+                        %>
+                        <tr>
+                            <td class="fw-bold text-dark"><%= t.getDayOfWeek() %></td>
+                            <td class="fw-bold text-danger"><%= t.getStartTime() %> - <%= t.getEndTime() %></td>
+                            <td class="fw-bold"><%= t.getSubjectName() %><br><span class="small text-muted"><%= t.getProfessorName() %></span></td>
+                            <td class="small text-muted"><%= t.getLocation() %></td>
+                            <td class="text-end">
+                                <a href="DeleteTimeTableServlet?id=<%= t.getId() %>&course=<%= selectedCourse %>&year=<%= selectedYear %>&section=<%= selectedSection %>" class="btn btn-danger btn-sm px-3">
+                                    <i class="fas fa-trash-alt"></i> Delete
+                                </a>
+                            </td>
+                        </tr>
+                        <%      }
+                            } else { %>
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No timetable entries found for this batch.</td></tr>
+                        <%  } %>
+                    </tbody>
+                </table>
+            </div>
+
+        <% } else { %>
+            <div class="text-center py-5 text-muted border rounded bg-white">
+                <i class="fas fa-hand-point-up fs-2 mb-3 text-secondary"></i>
+                <h5>Select Course, Year and Section above</h5>
+                <p>to view or manage the schedule.</p>
+            </div>
+        <% } %>
     </div>
 
     <div id="requests" class="card-box">
@@ -429,7 +513,11 @@
                                 <td><strong><%= u.get("full_name") %></strong><br><span class="text-muted small">@<%= u.get("username") %></span></td>
                                 <td><%= u.get("email") %><br><span class="text-muted small"><i class="fas fa-phone-alt ms-1"></i> <%= u.get("mobile_no") %></span></td>
                                 <td><%= u.get("course") %> (Year: <%= u.get("year") %>)<br><span class="text-muted small">Roll: <%= u.get("roll_number") %></span></td>
-                                <td class="text-center"><a href="<%= u.get("id_card") %>" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-id-card"></i> View</a></td>
+                                <td class="text-center">
+                                    <button onclick="viewIdCard('<%= u.get("id_card") %>')" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-id-card"></i> View
+                                    </button>
+                                </td>
                             </tr>
                             <% }} else { %>
                             <tr><td colspan="4" class="text-center py-4 text-muted">No approved users found.</td></tr>
@@ -457,7 +545,11 @@
                                 <td><strong><%= u.get("full_name") %></strong><br><span class="text-muted small">@<%= u.get("username") %></span></td>
                                 <td><%= u.get("email") %><br><span class="text-muted small"><i class="fas fa-phone-alt ms-1"></i> <%= u.get("mobile_no") %></span></td>
                                 <td><%= u.get("course") %> (Year: <%= u.get("year") %>)<br><span class="text-muted small">Roll: <%= u.get("roll_number") %></span></td>
-                                <td class="text-center"><a href="<%= u.get("id_card") %>" target="_blank" class="btn btn-sm btn-outline-warning"><i class="fas fa-id-card"></i> View</a></td>
+                                <td class="text-center">
+                                    <button onclick="viewIdCard('<%= u.get("id_card") %>')" class="btn btn-sm btn-outline-warning">
+                                        <i class="fas fa-id-card"></i> View
+                                    </button>
+                                </td>
                             </tr>
                             <% }} else { %>
                             <tr><td colspan="4" class="text-center py-4 text-muted">No pending users found.</td></tr>
@@ -485,7 +577,11 @@
                                 <td><strong><%= u.get("full_name") %></strong><br><span class="text-muted small">@<%= u.get("username") %></span></td>
                                 <td><%= u.get("email") %><br><span class="text-muted small"><i class="fas fa-phone-alt ms-1"></i> <%= u.get("mobile_no") %></span></td>
                                 <td><%= u.get("course") %> (Year: <%= u.get("year") %>)<br><span class="text-muted small">Roll: <%= u.get("roll_number") %></span></td>
-                                <td class="text-center"><a href="<%= u.get("id_card") %>" target="_blank" class="btn btn-sm btn-outline-danger"><i class="fas fa-id-card"></i> View</a></td>
+                                <td class="text-center">
+                                    <button onclick="viewIdCard('<%= u.get("id_card") %>')" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-id-card"></i> View
+                                    </button>
+                                </td>
                             </tr>
                             <% }} else { %>
                             <tr><td colspan="4" class="text-center py-4 text-muted">No rejected users found.</td></tr>
@@ -665,9 +761,29 @@
     </div>
 </div>
 
+<div class="modal fade" id="idCardViewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="fas fa-id-badge me-2"></i>User ID Card</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <img id="full_id_card_img" src="" alt="ID Card View" class="img-fluid rounded shadow" style="max-height: 70vh; object-fit: contain;">
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Tab Switching Logic
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if(urlParams.has('course')) {
+            showSection('admin-main', document.querySelector('.nav-link.active'));
+        }
+    });
+
     function showSection(sectionId, element) {
         document.querySelectorAll('.card-box').forEach(el => el.classList.remove('active-section'));
         document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
@@ -676,7 +792,6 @@
         element.classList.add('active');
     }
 
-    // Modal Logic for User Verification
     function openVerificationModal(id, name, email, mobile, roll, course, year, username, idCardImg) {
         document.getElementById('m_name').innerText = name;
         document.getElementById('m_email').innerText = email;
@@ -686,7 +801,6 @@
         document.getElementById('m_year').innerText = year;
         document.getElementById('m_username').innerText = username;
         
-        // Cloudinary Image Link
         document.getElementById('m_id_img').src = idCardImg;
 
         document.getElementById('btn_approve').href = "ApproveUserServlet?id=" + id + "&action=active";
@@ -696,7 +810,6 @@
         myModal.show();
     }
 
-    // Modal Logic for Edit Announcement
     function openEditAnnouncementModal(id, title, subtitle, image) {
         document.getElementById('edit_id').value = id;
         document.getElementById('edit_title').value = title;
@@ -707,6 +820,94 @@
         var editModal = new bootstrap.Modal(document.getElementById('editAnnouncementModal'));
         editModal.show();
     }
+
+    // NEW: Function to open ID Card Image in Modal
+    function viewIdCard(imageUrl) {
+        document.getElementById('full_id_card_img').src = imageUrl;
+        var idModal = new bootstrap.Modal(document.getElementById('idCardViewModal'));
+        idModal.show();
+    }
+
+    // --- DYNAMIC COURSE TO YEAR LOGIC ---
+    document.addEventListener("DOMContentLoaded", function() {
+        const courseSelect = document.querySelector('select[name="course"]');
+        const yearSelect = document.querySelector('select[name="year"]');
+        
+        let initialYear = yearSelect ? yearSelect.value : "";
+
+        function updateYears() {
+            const selectedCourse = courseSelect.value || "";
+            let maxYears = 4; // default
+            
+            // Checking if the string begins with "B.Tech" or "BCA" to handle all variations dynamically
+            if(selectedCourse.startsWith("B.Tech")) {
+                maxYears = 4;
+            } else if(selectedCourse.startsWith("BCA") || selectedCourse === "BBA") {
+                maxYears = 3;
+            } else if(selectedCourse === "MCA" || selectedCourse === "MBA") {
+                maxYears = 2;
+            }
+            
+            const prevYear = yearSelect.value || initialYear;
+            yearSelect.innerHTML = '<option value="" disabled selected>Select Year</option>';
+            
+            for(let i = 1; i <= maxYears; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i + (i===1 ? "st" : i===2 ? "nd" : i===3 ? "rd" : "th") + " Year";
+                
+                if(i.toString() === prevYear) {
+                    option.selected = true;
+                }
+                yearSelect.appendChild(option);
+            }
+        }
+
+        if(courseSelect) {
+            courseSelect.addEventListener('change', updateYears);
+            if(courseSelect.value) updateYears(); 
+        }
+    });
+</script>
+
+<!-- FullCalendar Integration for Holidays -->
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var calendarEl = document.getElementById('calendar');
+        if (calendarEl) {
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                height: 500,
+                contentHeight: 450,
+                events: 'ManageHolidayServlet',
+                dateClick: function(info) {
+                    var existingEvents = calendar.getEvents().filter(e => e.startStr === info.dateStr);
+                    var action = existingEvents.length > 0 ? "remove" : "add";
+                    
+                    var msg = action === "remove" ? "Remove holiday on " + info.dateStr + "?" : "Mark " + info.dateStr + " as holiday?";
+                    if(!confirm(msg)) return;
+
+                    fetch('ManageHolidayServlet', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: 'date=' + info.dateStr + '&action=' + action
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.success) {
+                            calendar.refetchEvents();
+                        } else {
+                            alert('Failed to update holiday.');
+                        }
+                    });
+                }
+            });
+            calendar.render();
+        }
+    });
 </script>
 
 </body>
