@@ -20,9 +20,9 @@ public class ReminderActionServlet extends HttpServlet {
         String action = request.getParameter("action");
         HttpSession session = request.getSession();
         User currentUser = (User) session.getAttribute("userObj");
-        User adminUser = (User) session.getAttribute("adminObj");
+        Object adminObj = session.getAttribute("adminObj");
 
-        if (currentUser == null && adminUser == null) {
+        if (currentUser == null && adminObj == null) {
             response.sendRedirect("login.jsp");
             return;
         }
@@ -34,7 +34,7 @@ public class ReminderActionServlet extends HttpServlet {
                 String title = request.getParameter("title");
                 String deadline = request.getParameter("deadline");
                 
-                if (adminUser != null) {
+                if (adminObj != null) {
                     String course = request.getParameter("course");
                     String year = request.getParameter("year");
                     String section = request.getParameter("section");
@@ -65,7 +65,7 @@ public class ReminderActionServlet extends HttpServlet {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            if (adminUser != null) {
+            if (adminObj != null) {
                 session.setAttribute("failedMsg", "Something went wrong.");
                 response.sendRedirect("admin_dashboard.jsp");
             } else {

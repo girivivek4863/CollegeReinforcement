@@ -15,7 +15,7 @@
 
 <%
     // --- DYNAMIC GREETING LOGIC ---
-    Calendar c = Calendar.getInstance();
+    Calendar c = Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
     int timeOfDay = c.get(Calendar.HOUR_OF_DAY);
     String greeting;
     if(timeOfDay >= 0 && timeOfDay < 12){ greeting = "Good Morning"; }
@@ -45,8 +45,9 @@
     List<Announcement> annList = annDao.getAllAnnouncements(); 
 
     // --- FETCH DYNAMIC TIMETABLE FOR LOGGED IN STUDENT ---
-    String currentDay = LocalDate.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-    String currentDateStr = LocalDate.now().toString();
+    java.time.ZoneId istZone = java.time.ZoneId.of("Asia/Kolkata");
+    String currentDay = LocalDate.now(istZone).getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+    String currentDateStr = LocalDate.now(istZone).toString();
     TimetableDAO stdDao = new TimetableDAO(DBConnection.getConnection());
     HolidayDAO holDao = new HolidayDAO(DBConnection.getConnection());
     boolean isHolidayToday = holDao.isHoliday(currentDateStr);
@@ -613,7 +614,7 @@
                         </div>
                     <%
                         } else if(todayClasses != null && !todayClasses.isEmpty()) {
-                            java.time.LocalTime nowTime = java.time.LocalTime.now();
+                            java.time.LocalTime nowTime = java.time.LocalTime.now(java.time.ZoneId.of("Asia/Kolkata"));
                             java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
                             int activeIndex = -1;
                             for (int i = 0; i < todayClasses.size(); i++) {
