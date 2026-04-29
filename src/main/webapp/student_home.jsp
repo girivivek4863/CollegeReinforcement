@@ -145,7 +145,8 @@
             display: flex; flex-direction: column; gap: 20px; 
             padding-right: 5px;
             height: 100%;
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
         }
         
         ::-webkit-scrollbar { width: 8px; }
@@ -167,13 +168,14 @@
 
         .new-layout { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 200px 1fr 1fr; gap: 15px; flex: 1; overflow: hidden; padding-bottom: 5px; }
         .announcement-wrapper { grid-column: 1 / 3; grid-row: 1; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-soft); position: relative; }
-        .dashboard-card { background: var(--bg-card); border-radius: 16px; padding: 15px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+        .dashboard-card { background: var(--bg-card); border-radius: 16px; padding: 15px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; height: auto; min-height: fit-content; overflow: hidden; }
         
         .right-column-wrapper { grid-column: 3; grid-row: 1 / 4; display: flex; flex-direction: column; gap: 15px; }
         .right-column-wrapper .dashboard-card { flex: 1; }
-        .timetable-card { grid-column: 1; grid-row: 2 / 4; }
-        .academic-snapshot-card { grid-column: 2; grid-row: 2; }
-        .important-announcements-card { grid-column: 2; grid-row: 3; }
+        .new-layout .dashboard-card { height: 100%; }
+        .timetable-card { grid-column: 1; grid-row: 2 / 4; height: 100%; }
+        .academic-snapshot-card { grid-column: 2; grid-row: 2; height: 100%; }
+        .important-announcements-card { grid-column: 2; grid-row: 3; height: 100%; }
         
         .widget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-shrink: 0; }
         .widget-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
@@ -792,8 +794,867 @@
             </div>
         </div>
         
-        <div id="academic" class="content-section" style="display:none;"><h3>Academic Section</h3></div>
-        <div id="library" class="content-section" style="display:none;"><h3>Library Section</h3></div>
+        <div id="academic" class="content-section" style="display:none; animation: fadeIn 0.4s ease;">
+            <div class="section-header" style="margin-bottom: 25px;">
+                <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Academic Dashboard</h2>
+                <p style="color: var(--text-secondary); font-size: 14px;">Overview of your academic progress, subjects, and attendance.</p>
+            </div>
+            
+            <!-- Quick Stats Row -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                <div class="dashboard-card" style="display: flex; align-items: center; gap: 15px; padding: 20px; transition: transform 0.3s; cursor: default;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 50px; height: 50px; border-radius: 15px; background: #E3F2FD; color: #2196F3; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Current CGPA</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">8.42</div>
+                    </div>
+                </div>
+                <div class="dashboard-card" style="display: flex; align-items: center; gap: 15px; padding: 20px; transition: transform 0.3s; cursor: default;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 50px; height: 50px; border-radius: 15px; background: #E8F5E9; color: #4CAF50; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Credits Earned</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">64 / 160</div>
+                    </div>
+                </div>
+                <div class="dashboard-card" style="display: flex; align-items: center; gap: 15px; padding: 20px; transition: transform 0.3s; cursor: default;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 50px; height: 50px; border-radius: 15px; background: #FFF3E0; color: #FF9800; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Attendance</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">87%</div>
+                    </div>
+                </div>
+                <div class="dashboard-card" style="display: flex; align-items: center; gap: 15px; padding: 20px; transition: transform 0.3s; cursor: default;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="width: 50px; height: 50px; border-radius: 15px; background: #F3E5F5; color: #9C27B0; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Semester</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">4th Sem</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Subjects Table -->
+            <div class="dashboard-card" style="margin-bottom: 30px;">
+                <div class="widget-header" style="margin-bottom: 15px;">
+                    <span class="widget-title">Current Semester Subjects</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #F0F2F5; color: var(--text-secondary);">
+                                <th style="padding: 12px 15px; font-weight: 600;">Course Code</th>
+                                <th style="padding: 12px 15px; font-weight: 600;">Subject Name</th>
+                                <th style="padding: 12px 15px; font-weight: 600;">Faculty</th>
+                                <th style="padding: 12px 15px; font-weight: 600;">Credits</th>
+                                <th style="padding: 12px 15px; font-weight: 600;">Attendance</th>
+                                <th style="padding: 12px 15px; font-weight: 600;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #F0F2F5; transition: 0.2s;" onmouseover="this.style.backgroundColor='#fafafa'" onmouseout="this.style.backgroundColor='transparent'">
+                                <td style="padding: 15px; font-weight: 600; color: var(--text-primary);">XCS-401</td>
+                                <td style="padding: 15px;">Career Skills-II</td>
+                                <td style="padding: 15px; color: var(--text-secondary);">Dr. Shweta Arora</td>
+                                <td style="padding: 15px;">2</td>
+                                <td style="padding: 15px;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="flex-grow: 1; height: 6px; background: #eee; border-radius: 3px; overflow: hidden;">
+                                            <div style="width: 90%; height: 100%; background: var(--success-color);"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">90%</span>
+                                    </div>
+                                </td>
+                                <td style="padding: 15px;">
+                                    <button onclick="openPdfViewer('${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf', 'Career Skills-II Syllabus')" style="background: rgba(211, 47, 47, 0.1); border: none; color: var(--accent-color); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s;"><i class="fa-solid fa-file-pdf"></i> Syllabus</button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #F0F2F5; transition: 0.2s;" onmouseover="this.style.backgroundColor='#fafafa'" onmouseout="this.style.backgroundColor='transparent'">
+                                <td style="padding: 15px; font-weight: 600; color: var(--text-primary);">TCS-402</td>
+                                <td style="padding: 15px;">Finite Automata</td>
+                                <td style="padding: 15px; color: var(--text-secondary);">Mr. Aviral Awasthi</td>
+                                <td style="padding: 15px;">4</td>
+                                <td style="padding: 15px;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="flex-grow: 1; height: 6px; background: #eee; border-radius: 3px; overflow: hidden;">
+                                            <div style="width: 82%; height: 100%; background: var(--success-color);"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">82%</span>
+                                    </div>
+                                </td>
+                                <td style="padding: 15px;">
+                                    <button onclick="openPdfViewer('${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf', 'Finite Automata Syllabus')" style="background: rgba(211, 47, 47, 0.1); border: none; color: var(--accent-color); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s;"><i class="fa-solid fa-file-pdf"></i> Syllabus</button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #F0F2F5; transition: 0.2s;" onmouseover="this.style.backgroundColor='#fafafa'" onmouseout="this.style.backgroundColor='transparent'">
+                                <td style="padding: 15px; font-weight: 600; color: var(--text-primary);">TCS-421</td>
+                                <td style="padding: 15px;">Statistics and AI</td>
+                                <td style="padding: 15px; color: var(--text-secondary);">Ms. Heera Patwal</td>
+                                <td style="padding: 15px;">3</td>
+                                <td style="padding: 15px;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="flex-grow: 1; height: 6px; background: #eee; border-radius: 3px; overflow: hidden;">
+                                            <div style="width: 74%; height: 100%; background: var(--warning-color);"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">74%</span>
+                                    </div>
+                                </td>
+                                <td style="padding: 15px;">
+                                    <button onclick="openPdfViewer('${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf', 'Statistics and AI Syllabus')" style="background: rgba(211, 47, 47, 0.1); border: none; color: var(--accent-color); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s;"><i class="fa-solid fa-file-pdf"></i> Syllabus</button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #F0F2F5; transition: 0.2s;" onmouseover="this.style.backgroundColor='#fafafa'" onmouseout="this.style.backgroundColor='transparent'">
+                                <td style="padding: 15px; font-weight: 600; color: var(--text-primary);">TCS-403</td>
+                                <td style="padding: 15px;">Microprocessors</td>
+                                <td style="padding: 15px; color: var(--text-secondary);">Mr. Mohit Pant</td>
+                                <td style="padding: 15px;">4</td>
+                                <td style="padding: 15px;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="flex-grow: 1; height: 6px; background: #eee; border-radius: 3px; overflow: hidden;">
+                                            <div style="width: 95%; height: 100%; background: var(--success-color);"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">95%</span>
+                                    </div>
+                                </td>
+                                <td style="padding: 15px;">
+                                    <button onclick="openPdfViewer('${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf', 'Microprocessors Syllabus')" style="background: rgba(211, 47, 47, 0.1); border: none; color: var(--accent-color); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s;"><i class="fa-solid fa-file-pdf"></i> Syllabus</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Two Column Layout for Results and Notices -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
+                
+                <!-- Past Results -->
+                <div class="dashboard-card">
+                    <div class="widget-header" style="margin-bottom: 15px;">
+                        <span class="widget-title">Recent Exam Results</span>
+                        <span class="view-all">View Transcript</span>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div style="padding: 15px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent-tint)'" onmouseout="this.style.borderColor='#eee'">
+                            <div>
+                                <div style="font-weight: 600; color: var(--text-primary);"><i class="fa-solid fa-file-contract" style="color: var(--text-secondary); margin-right: 5px;"></i> Semester 3 Final Exams</div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-left: 20px;">Dec 2025</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 18px; font-weight: 700; color: var(--success-color);">SGPA: 8.6</div>
+                                <button style="background: none; border: none; color: #2196F3; font-size: 12px; font-weight: 600; cursor: pointer;"><i class="fa-solid fa-download"></i> Download PDF</button>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 15px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent-tint)'" onmouseout="this.style.borderColor='#eee'">
+                            <div>
+                                <div style="font-weight: 600; color: var(--text-primary);"><i class="fa-solid fa-file-contract" style="color: var(--text-secondary); margin-right: 5px;"></i> Semester 4 Mid-Terms</div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-left: 20px;">Mar 2026</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 18px; font-weight: 700; color: var(--success-color);">Passed</div>
+                                <button style="background: none; border: none; color: #2196F3; font-size: 12px; font-weight: 600; cursor: pointer;"><i class="fa-regular fa-eye"></i> View Marks</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Deadlines / Academic Notices -->
+                <div class="dashboard-card">
+                    <div class="widget-header" style="margin-bottom: 15px;">
+                        <span class="widget-title">Academic Notices</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div style="display: flex; gap: 15px; padding: 15px; background: #fafafa; border-radius: 12px; transition: 0.2s;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fafafa'">
+                            <div style="width: 45px; height: 45px; background: #FFF3E0; color: #FF9800; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; line-height: 1.1; flex-shrink: 0;">
+                                <span style="font-size: 16px;">15</span>
+                                <span style="font-size: 10px; text-transform: uppercase;">May</span>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 14px; color: var(--text-primary);">End Semester Practical Exams</div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;">Admit cards will be available from May 10th on the portal. Please ensure all dues are cleared.</div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 15px; padding: 15px; background: #fafafa; border-radius: 12px; transition: 0.2s;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fafafa'">
+                            <div style="width: 45px; height: 45px; background: #E3F2FD; color: #2196F3; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; line-height: 1.1; flex-shrink: 0;">
+                                <span style="font-size: 16px;">25</span>
+                                <span style="font-size: 10px; text-transform: uppercase;">May</span>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 14px; color: var(--text-primary);">End Semester Theory Exams</div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;">Check the final datesheet on the portal. Exams will be conducted in Shift 1 (9:30 AM).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div id="library" class="content-section" style="display:none; animation: fadeIn 0.4s ease;">
+            <div class="section-header" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px;">
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin: 0;">Library Dashboard</h2>
+                        <div style="display: flex; gap: 8px;">
+                            <span style="background: #E8F5E9; color: #4CAF50; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px; border: 1px solid rgba(76, 175, 80, 0.2);"><i class="fa-regular fa-clock"></i> Mon-Sat: 8 AM - 8 PM</span>
+                            <span style="background: #FFF3E0; color: #FF9800; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px; border: 1px solid rgba(255, 152, 0, 0.2);"><i class="fa-regular fa-clock"></i> Sun: 8 AM - 5 PM</span>
+                        </div>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin: 0;">Manage your issued books, find new arrivals, and track dues.</p>
+                </div>
+                <div style="position: relative; width: 300px; max-width: 100%;">
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                    <input type="text" placeholder="Search book by title, author..." style="width: 100%; padding: 10px 15px 10px 40px; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 14px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#e0e0e0'">
+                </div>
+            </div>
+
+            <!-- Issued Books Section -->
+            <div class="dashboard-card" style="margin-bottom: 30px;">
+                <div class="widget-header" style="margin-bottom: 15px;">
+                    <span class="widget-title">Currently Issued Books</span>
+                    <span class="view-all">View History</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #F0F2F5; color: var(--text-secondary);">
+                                <th style="padding: 12px 15px; font-weight: 600;">Book Details</th>
+                                <th style="padding: 12px 15px; font-weight: 600;">Issue Date</th>
+                                <th style="padding: 12px 15px; font-weight: 600;">Due Date</th>
+                                <th style="padding: 12px 15px; font-weight: 600;">Status</th>
+                                <th style="padding: 12px 15px; font-weight: 600; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #F0F2F5; transition: 0.2s;" onmouseover="this.style.backgroundColor='#fafafa'" onmouseout="this.style.backgroundColor='transparent'">
+                                <td style="padding: 15px;">
+                                    <div style="display: flex; align-items: center; gap: 15px;">
+                                        <div style="width: 45px; height: 60px; background: url('https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=100&auto=format&fit=crop') center/cover; border-radius: 6px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);"></div>
+                                        <div>
+                                            <div style="font-weight: 700; color: var(--text-primary); font-size: 15px;">Clean Code</div>
+                                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 2px;">Robert C. Martin</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding: 15px; color: var(--text-secondary); font-weight: 500;">Apr 15, 2026</td>
+                                <td style="padding: 15px; font-weight: 600;">Apr 30, 2026</td>
+                                <td style="padding: 15px;">
+                                    <span style="background: rgba(255, 152, 0, 0.1); color: #FF9800; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;"><i class="fa-regular fa-clock"></i> Due in 1 Day</span>
+                                </td>
+                                <td style="padding: 15px; text-align: right; min-width: 200px;">
+                                    <button style="background: var(--text-primary); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-right: 8px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><i class="fa-solid fa-rotate-right"></i> Reissue</button>
+                                    <button style="background: var(--accent-tint); color: var(--accent-color); border: 1px solid var(--accent-color); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Submit</button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #F0F2F5; transition: 0.2s;" onmouseover="this.style.backgroundColor='#fafafa'" onmouseout="this.style.backgroundColor='transparent'">
+                                <td style="padding: 15px;">
+                                    <div style="display: flex; align-items: center; gap: 15px;">
+                                        <div style="width: 45px; height: 60px; background: url('https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=100&auto=format&fit=crop') center/cover; border-radius: 6px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);"></div>
+                                        <div>
+                                            <div style="font-weight: 700; color: var(--text-primary); font-size: 15px;">Intro to Algorithms</div>
+                                            <div style="color: var(--text-secondary); font-size: 12px; margin-top: 2px;">Thomas H. Cormen</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding: 15px; color: var(--text-secondary); font-weight: 500;">Apr 25, 2026</td>
+                                <td style="padding: 15px; font-weight: 600;">May 10, 2026</td>
+                                <td style="padding: 15px;">
+                                    <span style="background: rgba(5, 205, 153, 0.1); color: var(--success-color); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;"><i class="fa-solid fa-check"></i> Safe (11 Days left)</span>
+                                </td>
+                                <td style="padding: 15px; text-align: right;">
+                                    <button style="background: #e0e0e0; color: #888; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: not-allowed; margin-right: 8px;" title="Can only reissue within 3 days of due date"><i class="fa-solid fa-rotate-right"></i> Reissue</button>
+                                    <button style="background: var(--accent-tint); color: var(--accent-color); border: 1px solid var(--accent-color); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Submit</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Newly Arrived Books -->
+            <div class="dashboard-card">
+                <div class="widget-header" style="margin-bottom: 25px;">
+                    <span class="widget-title" style="display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-sparkles" style="color: #FFB547; font-size: 20px;"></i> Newly Arrived Books</span>
+                    <span class="view-all">Browse Library Catalog</span>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 25px;">
+                    <!-- Book 1 -->
+                    <div style="display: flex; flex-direction: column; gap: 12px; transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div style="width: 100%; aspect-ratio: 2/3; background: url('https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 12px; box-shadow: var(--shadow-deep); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.95); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--success-color); box-shadow: 0 2px 5px rgba(0,0,0,0.1);">Available</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 15px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Artificial Intelligence">Artificial Intelligence</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Stuart Russell</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Book 2 -->
+                    <div style="display: flex; flex-direction: column; gap: 12px; transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div style="width: 100%; aspect-ratio: 2/3; background: url('https://images.unsplash.com/photo-1629196914539-71b5ee105bf8?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 12px; box-shadow: var(--shadow-deep); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.95); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--danger-color); box-shadow: 0 2px 5px rgba(0,0,0,0.1);">Issued Out</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 15px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Data Science from Scratch">Data Science from Scratch</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Joel Grus</div>
+                        </div>
+                    </div>
+
+                    <!-- Book 3 -->
+                    <div style="display: flex; flex-direction: column; gap: 12px; transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div style="width: 100%; aspect-ratio: 2/3; background: url('https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 12px; box-shadow: var(--shadow-deep); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.95); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--success-color); box-shadow: 0 2px 5px rgba(0,0,0,0.1);">Available</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 15px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="The Pragmatic Programmer">The Pragmatic Programmer</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">David Thomas</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Book 4 -->
+                    <div style="display: flex; flex-direction: column; gap: 12px; transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div style="width: 100%; aspect-ratio: 2/3; background: url('https://images.unsplash.com/photo-1589998059171-989d887df446?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 12px; box-shadow: var(--shadow-deep); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.95); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--success-color); box-shadow: 0 2px 5px rgba(0,0,0,0.1);">Available</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 15px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Head First Design Patterns">Head First Design Patterns</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Eric Freeman</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Book 5 -->
+                    <div style="display: flex; flex-direction: column; gap: 12px; transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-8px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div style="width: 100%; aspect-ratio: 2/3; background: url('https://images.unsplash.com/photo-1555679427-1f6dfcce943b?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 12px; box-shadow: var(--shadow-deep); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.95); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--success-color); box-shadow: 0 2px 5px rgba(0,0,0,0.1);">Available</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 15px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Cracking the Coding Interview">Cracking the Coding Interview</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">Gayle L. McDowell</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hostel Section -->
+        <div id="hostel" class="content-section" style="display:none; animation: fadeIn 0.4s ease;">
+            <div class="section-header" style="margin-bottom: 25px;">
+                <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Campus Hostels</h2>
+                <p style="color: var(--text-secondary); font-size: 14px;">Explore accommodation, facilities, and seat availability.</p>
+            </div>
+
+            <!-- Boys Hostels -->
+            <h3 style="font-size: 18px; font-weight: 700; color: #1976D2; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-person"></i> Boys Hostels</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; margin-bottom: 40px;">
+                
+                <!-- Neelkanth -->
+                <div class="dashboard-card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=600&auto=format&fit=crop') center/cover; position: relative;">
+                        <div style="position: absolute; top: 15px; right: 15px; background: #1976D2; color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Boys Hostel</div>
+                    </div>
+                    <div style="display: flex; gap: 5px; padding: 5px;">
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1522771731470-ea1189568912?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Room View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Bathroom View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1577563908411-5077b6dc7624?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Mess View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Neelkanth Hostel</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Premium AC/Non-AC rooms with attached washrooms.</p>
+                        
+                        <div style="margin-bottom: 5px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                            <span style="color: var(--text-secondary);">Occupancy</span>
+                            <span style="color: var(--text-primary);">450 / 500</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                            <div style="width: 90%; height: 100%; background: var(--danger-color);"></div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">View Details</button>
+                    </div>
+                </div>
+
+                <!-- Panchachuli -->
+                <div class="dashboard-card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?q=80&w=600&auto=format&fit=crop') center/cover; position: relative;">
+                        <div style="position: absolute; top: 15px; right: 15px; background: #1976D2; color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Boys Hostel</div>
+                    </div>
+                    <div style="display: flex; gap: 5px; padding: 5px;">
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1554995207-c18c203602cb?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Room View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1584622781564-1d987f7333c1?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Bathroom View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Mess View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Panchachuli Hostel</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Standard 3-seater and 4-seater rooms available.</p>
+                        
+                        <div style="margin-bottom: 5px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                            <span style="color: var(--text-secondary);">Occupancy</span>
+                            <span style="color: var(--text-primary);">320 / 400</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                            <div style="width: 80%; height: 100%; background: #FF9800;"></div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">View Details</button>
+                    </div>
+                </div>
+
+                <!-- Chandrain -->
+                <div class="dashboard-card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=600&auto=format&fit=crop') center/cover; position: relative;">
+                        <div style="position: absolute; top: 15px; right: 15px; background: #1976D2; color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Boys Hostel</div>
+                    </div>
+                    <div style="display: flex; gap: 5px; padding: 5px;">
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1522771731470-ea1189568912?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Room View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Bathroom View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1577563908411-5077b6dc7624?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Mess View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Chandrain Hostel</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Budget-friendly accommodation for first-year students.</p>
+                        
+                        <div style="margin-bottom: 5px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                            <span style="color: var(--text-secondary);">Occupancy</span>
+                            <span style="color: var(--text-primary);">200 / 350</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                            <div style="width: 57%; height: 100%; background: var(--success-color);"></div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">View Details</button>
+                    </div>
+                </div>
+                
+                <!-- Shivalik -->
+                <div class="dashboard-card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1596276020587-804acfc13d11?q=80&w=600&auto=format&fit=crop') center/cover; position: relative;">
+                        <div style="position: absolute; top: 15px; right: 15px; background: #1976D2; color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Boys Hostel</div>
+                    </div>
+                    <div style="display: flex; gap: 5px; padding: 5px;">
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1554995207-c18c203602cb?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Room View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1584622781564-1d987f7333c1?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Bathroom View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Mess View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Shivalik Hostel</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Newly constructed block with modern sports facilities.</p>
+                        
+                        <div style="margin-bottom: 5px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                            <span style="color: var(--text-secondary);">Occupancy</span>
+                            <span style="color: var(--text-primary);">580 / 600</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                            <div style="width: 96%; height: 100%; background: var(--danger-color);"></div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Girls Hostels -->
+            <h3 style="font-size: 18px; font-weight: 700; color: #E91E63; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-person-dress"></i> Girls Hostels</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px;">
+                
+                <!-- NandaDevi -->
+                <div class="dashboard-card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1541888079-994c6dd015b6?q=80&w=600&auto=format&fit=crop') center/cover; position: relative;">
+                        <div style="position: absolute; top: 15px; right: 15px; background: #E91E63; color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Girls Hostel</div>
+                    </div>
+                    <div style="display: flex; gap: 5px; padding: 5px;">
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1522771731470-ea1189568912?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Room View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Bathroom View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1577563908411-5077b6dc7624?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Mess View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">NandaDevi Hostel</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Premium AC rooms with high-speed Wi-Fi and attached washrooms.</p>
+                        
+                        <div style="margin-bottom: 5px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                            <span style="color: var(--text-secondary);">Occupancy</span>
+                            <span style="color: var(--text-primary);">380 / 400</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                            <div style="width: 95%; height: 100%; background: var(--danger-color);"></div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">View Details</button>
+                    </div>
+                </div>
+
+                <!-- Dunagiri -->
+                <div class="dashboard-card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?q=80&w=600&auto=format&fit=crop') center/cover; position: relative;">
+                        <div style="position: absolute; top: 15px; right: 15px; background: #E91E63; color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Girls Hostel</div>
+                    </div>
+                    <div style="display: flex; gap: 5px; padding: 5px;">
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1554995207-c18c203602cb?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Room View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1584622781564-1d987f7333c1?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Bathroom View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Mess View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Dunagiri Hostel</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Standard rooms with common recreation area and strict security.</p>
+                        
+                        <div style="margin-bottom: 5px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                            <span style="color: var(--text-secondary);">Occupancy</span>
+                            <span style="color: var(--text-primary);">210 / 300</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                            <div style="width: 70%; height: 100%; background: #FF9800;"></div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">View Details</button>
+                    </div>
+                </div>
+
+                <!-- Mapple -->
+                <div class="dashboard-card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1568225575519-c0c5bf186b19?q=80&w=600&auto=format&fit=crop') center/cover; position: relative;">
+                        <div style="position: absolute; top: 15px; right: 15px; background: #E91E63; color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Girls Hostel</div>
+                    </div>
+                    <div style="display: flex; gap: 5px; padding: 5px;">
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1522771731470-ea1189568912?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Room View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Bathroom View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                        <div style="flex: 1; height: 60px; background: url('https://images.unsplash.com/photo-1577563908411-5077b6dc7624?q=80&w=300&auto=format&fit=crop') center/cover; border-radius: 4px; cursor: pointer;" title="Mess View" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"></div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Mapple Hostel</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Newly constructed girls hostel with modern amenities and gym.</p>
+                        
+                        <div style="margin-bottom: 5px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                            <span style="color: var(--text-secondary);">Occupancy</span>
+                            <span style="color: var(--text-primary);">120 / 250</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 15px;">
+                            <div style="width: 48%; height: 100%; background: var(--success-color);"></div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">View Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lost & Found Section -->
+        <div id="lostfound" class="content-section" style="display:none; animation: fadeIn 0.4s ease;">
+            <div class="section-header" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Lost & Found</h2>
+                    <p style="color: var(--text-secondary); font-size: 14px;">Report lost items or help your peers find theirs.</p>
+                </div>
+                <div>
+                    <button style="background: var(--accent-color); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(211, 47, 47, 0.3);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'" onclick="alert('This will open a form to upload item details and photo.')">
+                        <i class="fa-solid fa-plus"></i> Report New Item
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px;">
+                
+                <!-- Item 1 (Lost) -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(211, 47, 47, 0.9); color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 2;"><i class="fa-solid fa-circle-exclamation"></i> LOST</div>
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1627123424574-724758594e93?q=80&w=400&auto=format&fit=crop') center/cover; position: relative;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Black Leather Wallet</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Lost near C-Block Cafeteria. Contains College ID card and some cash.</p>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 30px; height: 30px; background: #1976D2; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">RS</div>
+                                <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Rahul Sharma<br><span style="color: var(--text-secondary); font-weight: 400; font-size: 10px;">28 Apr 2026</span></div>
+                            </div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: rgba(5, 205, 153, 0.1); color: var(--success-color); border: 1px solid var(--success-color); border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--success-color)'; this.style.color='white'" onmouseout="this.style.background='rgba(5, 205, 153, 0.1)'; this.style.color='var(--success-color)'" onclick="alert('Notification sent to Rahul: Someone has found your item!')">I Found This!</button>
+                    </div>
+                </div>
+
+                <!-- Item 2 (Found) -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(5, 205, 153, 0.9); color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 2;"><i class="fa-solid fa-check-circle"></i> FOUND</div>
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1590658268037-6bf12165a8df?q=80&w=400&auto=format&fit=crop') center/cover; position: relative;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">boAt Airdopes 141</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Found on a desk in Lab 4, B-Block. Black color charging case.</p>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 30px; height: 30px; background: #E91E63; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">SG</div>
+                                <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Sneha Gupta<br><span style="color: var(--text-secondary); font-weight: 400; font-size: 10px;">29 Apr 2026</span></div>
+                            </div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="alert('Claim request sent! Sneha will verify ownership details with you.')">Claim as Mine</button>
+                    </div>
+                </div>
+
+                <!-- Item 3 (Lost) -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(211, 47, 47, 0.9); color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 2;"><i class="fa-solid fa-circle-exclamation"></i> LOST</div>
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1582139329536-e7284fece509?q=80&w=400&auto=format&fit=crop') center/cover; position: relative;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Bike Keys</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Lost near the main parking area. Has a Marvel Avengers keychain.</p>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 30px; height: 30px; background: #FF9800; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">AV</div>
+                                <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Aman Verma<br><span style="color: var(--text-secondary); font-weight: 400; font-size: 10px;">27 Apr 2026</span></div>
+                            </div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: rgba(5, 205, 153, 0.1); color: var(--success-color); border: 1px solid var(--success-color); border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--success-color)'; this.style.color='white'" onmouseout="this.style.background='rgba(5, 205, 153, 0.1)'; this.style.color='var(--success-color)'" onclick="alert('Notification sent to Aman: Someone has found your item!')">I Found This!</button>
+                    </div>
+                </div>
+
+                <!-- Item 4 (Found) -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(5, 205, 153, 0.9); color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 2;"><i class="fa-solid fa-check-circle"></i> FOUND</div>
+                    <div style="height: 180px; background: url('https://images.unsplash.com/photo-1587145820266-a5951ee6f620?q=80&w=400&auto=format&fit=crop') center/cover; position: relative;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Scientific Calculator</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Casio calculator found in the Library reading room (table 12).</p>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 30px; height: 30px; background: #607D8B; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;"><i class="fa-solid fa-book"></i></div>
+                                <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Librarian Desk<br><span style="color: var(--text-secondary); font-weight: 400; font-size: 10px;">29 Apr 2026</span></div>
+                            </div>
+                        </div>
+                        
+                        <button style="width: 100%; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="alert('Claim request sent! Please visit the Library to collect it.')">Claim as Mine</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Clubs Section -->
+        <div id="clubs" class="content-section" style="display:none; animation: fadeIn 0.4s ease;">
+            <div class="section-header" style="margin-bottom: 25px;">
+                <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Campus Clubs & Societies</h2>
+                <p style="color: var(--text-secondary); font-size: 14px;">Discover your passion and connect with like-minded peers.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px;">
+                
+                <!-- Club 1: Tech -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(255, 255, 255, 0.95); color: #1976D2; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"><i class="fa-solid fa-code"></i> Tech</div>
+                    <div style="height: 160px; background: url('https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?q=80&w=400&auto=format&fit=crop') center/cover;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Developers Club</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Learn, build, and scale. Join us to work on real-world coding projects and hackathons.</p>
+                        
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">
+                            <i class="fa-solid fa-users"></i> 1.2k Members
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button style="flex: 1; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Join Club</button>
+                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Developers Club')"><i class="fa-regular fa-comments"></i> Chat</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Club 2: Cultural -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(255, 255, 255, 0.95); color: #E91E63; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"><i class="fa-solid fa-music"></i> Cultural</div>
+                    <div style="height: 160px; background: url('https://images.unsplash.com/photo-1547153760-18fc86324498?q=80&w=400&auto=format&fit=crop') center/cover;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Rhythm & Beats</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">The official dance society. From classical to hip-hop, we perform everywhere.</p>
+                        
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">
+                            <i class="fa-solid fa-users"></i> 850 Members
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button style="flex: 1; padding: 10px; background: rgba(5, 205, 153, 0.1); color: var(--success-color); border: 1px solid var(--success-color); border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-check"></i> Joined</button>
+                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Rhythm & Beats')"><i class="fa-regular fa-comments"></i> Chat</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Club 3: Photography -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(255, 255, 255, 0.95); color: #FF9800; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"><i class="fa-solid fa-camera"></i> Creative</div>
+                    <div style="height: 160px; background: url('https://images.unsplash.com/photo-1516961642265-531546e84af2?q=80&w=400&auto=format&fit=crop') center/cover;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Aperture Society</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Capture moments. We cover all major college events and organize photo walks.</p>
+                        
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">
+                            <i class="fa-solid fa-users"></i> 540 Members
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button style="flex: 1; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Join Club</button>
+                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Aperture Society')"><i class="fa-regular fa-comments"></i> Chat</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Club 4: Sports -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(255, 255, 255, 0.95); color: #4CAF50; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"><i class="fa-solid fa-basketball"></i> Sports</div>
+                    <div style="height: 160px; background: url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=400&auto=format&fit=crop') center/cover;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Sports Committee</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Football, Basketball, Cricket, and more. Compete in inter-college fests.</p>
+                        
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">
+                            <i class="fa-solid fa-users"></i> 1.5k Members
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button style="flex: 1; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Join Club</button>
+                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Sports Committee')"><i class="fa-regular fa-comments"></i> Chat</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Club 5: Drama -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(255, 255, 255, 0.95); color: #9C27B0; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"><i class="fa-solid fa-masks-theater"></i> Cultural</div>
+                    <div style="height: 160px; background: url('https://images.unsplash.com/photo-1507676184212-d0330a151833?q=80&w=400&auto=format&fit=crop') center/cover;"></div>
+                    <div style="padding: 20px;">
+                        <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">Theatrics Club</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Stage plays, nukkad natak, and script writing. Express your artistic side.</p>
+                        
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">
+                            <i class="fa-solid fa-users"></i> 320 Members
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button style="flex: 1; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Join Club</button>
+                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Theatrics Club')"><i class="fa-regular fa-comments"></i> Chat</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Navigate Section -->
+        <div id="navigate" class="content-section" style="display:none; animation: fadeIn 0.4s ease;">
+            <div class="section-header" style="margin-bottom: 25px;">
+                <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Campus Navigation</h2>
+                <p style="color: var(--text-secondary); font-size: 14px;">Explore Graphic Era Hill University - Bhimtal Campus.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; align-items: start;">
+                
+                <!-- Interactive Map Card -->
+                <div class="dashboard-card" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                        <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary);"><i class="fa-solid fa-map-location-dot" style="color: var(--accent-color); margin-right: 8px;"></i> Interactive Map</h3>
+                    </div>
+                    
+                    <div style="border-radius: 12px; overflow: hidden; height: 350px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;">
+                        <!-- Embed Google Maps with GEHU Bhimtal location -->
+                        <iframe src="https://maps.google.com/maps?q=Graphic%20Era%20Hill%20University%20-%20Bhimtal%20Campus&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; min-height: 40px;">Find your way around the campus, including hostels, academic blocks, cafeteria, and sports grounds.</p>
+
+                    <a href="https://www.google.co.in/maps/place/Graphic+Era+Hill+University+-+Bhimtal+Campus/@29.3747451,79.5289199,672m/data=!3m1!1e3!4m6!3m5!1s0x39a0987622d2a7f3:0x8a1cf97c55e9e156!8m2!3d29.375376!4d79.5308465!16s%2Fg%2F119vbxvyj!5m2!1e2!1e4?entry=ttu&g_ep=EgoyMDI2MDQyNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" style="text-decoration: none;">
+                        <button style="width: 100%; padding: 12px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open in Google Maps</button>
+                    </a>
+                </div>
+
+                <!-- Virtual Campus Tour Card -->
+                <div class="dashboard-card" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                        <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary);"><i class="fa-solid fa-vr-cardboard" style="color: var(--accent-color); margin-right: 8px;"></i> Virtual Campus Tour</h3>
+                    </div>
+                    
+                    <div style="border-radius: 12px; overflow: hidden; height: 350px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;">
+                        <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=800&auto=format&fit=crop" alt="Campus View" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); display: flex; flex-direction: column; justify-content: flex-end; padding: 20px;">
+                            <a href="https://gehu.ac.in/bhimtal/campus-tour/" target="_blank" style="text-decoration: none;">
+                                <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; margin-bottom: 10px; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='var(--accent-color)'; this.style.transform='scale(1.1)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'; this.style.transform='scale(1)'">
+                                    <i class="fa-solid fa-play" style="margin-left: 4px;"></i>
+                                </div>
+                            </a>
+                            <h4 style="color: white; font-size: 18px; font-weight: 600; margin: 0;">Experience GEHU Bhimtal</h4>
+                            <p style="color: rgba(255,255,255,0.8); font-size: 12px; margin: 5px 0 0 0;">360° Panoramic View of the serene campus.</p>
+                        </div>
+                    </div>
+
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; min-height: 40px;">Take a walk through our lush green campus, modern infrastructure, and academic blocks from the comfort of your room.</p>
+
+                    <a href="https://gehu.ac.in/bhimtal/campus-tour/" target="_blank" style="text-decoration: none;">
+                        <button style="width: 100%; padding: 12px; background: var(--accent-tint); color: var(--accent-color); border: 2px solid var(--accent-color); border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'"><i class="fa-solid fa-person-walking"></i> Start Virtual Tour</button>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback" class="content-section" style="display:none; animation: fadeIn 0.4s ease;">
+            <div class="section-header" style="margin-bottom: 25px;">
+                <h2 style="font-size: 24px; font-weight: 700; color: var(--text-primary);">Share Your Feedback</h2>
+                <p style="color: var(--text-secondary); font-size: 14px;">Help us make this College Portal better for everyone!</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 25px;">
+                
+                <!-- Instructions Card Banner -->
+                <div class="dashboard-card" style="padding: 0; position: relative; overflow: hidden; border: none; background: linear-gradient(135deg, #FF416C 0%, #FF4B2B 100%); color: white; box-shadow: 0 10px 20px rgba(255, 65, 108, 0.2);">
+                    <div style="padding: 40px; display: flex; align-items: center; justify-content: space-between; gap: 30px; position: relative; z-index: 1;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                <div style="width: 45px; height: 45px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                                    <i class="fa-solid fa-comments"></i>
+                                </div>
+                                <h3 style="font-size: 24px; font-weight: 800; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">Your Voice Matters!</h3>
+                            </div>
+                            <p style="font-size: 15px; line-height: 1.6; margin-bottom: 25px; opacity: 0.95;">
+                                Help us shape the future of this portal. Whether it's a bug, a feature request, or just a thought on how to make things better—we're all ears!
+                            </p>
+                            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                <span style="background: rgba(255,255,255,0.15); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2);"><i class="fa-solid fa-bug" style="margin-right: 5px;"></i> Report Bug</span>
+                                <span style="background: rgba(255,255,255,0.15); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2);"><i class="fa-solid fa-lightbulb" style="margin-right: 5px;"></i> Feature Idea</span>
+                                <span style="background: rgba(255,255,255,0.15); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2);"><i class="fa-solid fa-palette" style="margin-right: 5px;"></i> UI Suggestion</span>
+                            </div>
+                        </div>
+                        
+                        <div style="flex-shrink: 0; text-align: center; background: rgba(255,255,255,0.1); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); max-width: 280px;">
+                            <div style="font-size: 32px; margin-bottom: 10px;">🌟</div>
+                            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Wall of Fame</h4>
+                            <p style="font-size: 12px; margin: 0; opacity: 0.9;">Top contributors with the most impactful feedback will be featured on our hall of fame page!</p>
+                        </div>
+                    </div>
+                    <!-- Decorative background elements -->
+                    <i class="fa-solid fa-message" style="position: absolute; right: -20px; bottom: -20px; font-size: 150px; color: rgba(255,255,255,0.05); transform: rotate(-15deg);"></i>
+                    <div style="position: absolute; left: -30px; top: -30px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                </div>
+
+                <!-- Google Form Embed -->
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #eee;">
+                    <div style="padding: 15px 20px; background: #fff; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 600; font-size: 14px; color: #555;"><i class="fa-brands fa-google" style="color: #4285F4; margin-right: 5px;"></i> Official Feedback Form</span>
+                        <a href="https://forms.gle/AMRDgHMX66c2yWr7A" target="_blank" style="text-decoration: none; font-size: 12px; color: var(--accent-color); font-weight: 600; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; background: var(--accent-tint); transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Open in new tab <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                    <!-- Embedded Google Form -->
+                    <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSe6a3NxKovUNPsLEdfOw_zOE3MuvlYAr8ocaFFdV8rPVV10RQ/viewform?embedded=true" width="100%" height="800" frameborder="0" marginheight="0" marginwidth="0" style="border: none; background: transparent;">Loading…</iframe>
+                </div>
+
+            </div>
+        </div>
     </div>
     
     <div class="modal-overlay" id="ttModal">
@@ -909,7 +1770,68 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="clubChatModal" style="display:none; z-index: 9999;">
+        <div class="modal-box" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 85vh; max-height: 650px; width: 95%; max-width: 450px;">
+            <!-- Chat Header -->
+            <div style="background: var(--text-primary); color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;"><i class="fa-solid fa-users"></i></div>
+                    <div>
+                        <h3 id="chatClubName" style="margin: 0; font-size: 16px; font-weight: 600;">Club Name</h3>
+                        <span style="font-size: 11px; opacity: 0.8;">Online: 42 members</span>
+                    </div>
+                </div>
+                <i class="fa-solid fa-xmark" style="cursor: pointer; font-size: 20px; transition: 0.3s;" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='white'" onclick="document.getElementById('clubChatModal').style.display='none'"></i>
+            </div>
+            
+            <!-- Chat Body -->
+            <div style="flex: 1; background: #e5ddd5; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; position: relative;">
+                <div style="align-self: center; background: rgba(0,0,0,0.1); padding: 5px 12px; border-radius: 12px; font-size: 11px; color: #555; font-weight: 600;">Today</div>
+                
+                <!-- Message Left -->
+                <div style="display: flex; gap: 10px; max-width: 85%;">
+                    <div style="width: 30px; height: 30px; background: #FF9800; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">AK</div>
+                    <div style="display: flex; flex-direction: column;">
+                        <div style="font-size: 11px; color: #444; font-weight: 600; margin-bottom: 2px;">Aman Kumar</div>
+                        <div style="background: white; padding: 10px 14px; border-radius: 0 15px 15px 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-size: 14px; color: var(--text-primary); line-height: 1.4;">Hey everyone! When is our next meeting?</div>
+                        <div style="font-size: 10px; color: #888; margin-top: 4px; text-align: right;">10:30 AM</div>
+                    </div>
+                </div>
+                
+                <!-- Message Left -->
+                <div style="display: flex; gap: 10px; max-width: 85%;">
+                    <div style="width: 30px; height: 30px; background: #4CAF50; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">SJ</div>
+                    <div style="display: flex; flex-direction: column;">
+                        <div style="font-size: 11px; color: #444; font-weight: 600; margin-bottom: 2px;">Simranjeet</div>
+                        <div style="background: white; padding: 10px 14px; border-radius: 0 15px 15px 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-size: 14px; color: var(--text-primary); line-height: 1.4;">It's scheduled for Friday at 4 PM in Seminar Hall 2. We'll be discussing the upcoming fest! 🎉</div>
+                        <div style="font-size: 10px; color: #888; margin-top: 4px; text-align: right;">10:35 AM</div>
+                    </div>
+                </div>
+
+                <!-- Message Right (Me) -->
+                <div style="display: flex; gap: 10px; max-width: 85%; align-self: flex-end; flex-direction: row-reverse;">
+                    <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                        <div style="background: #E8F5E9; padding: 10px 14px; border-radius: 15px 0 15px 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-size: 14px; color: var(--text-primary); line-height: 1.4;">Awesome, I'll be there! Should I bring my laptop?</div>
+                        <div style="font-size: 10px; color: #888; margin-top: 4px; text-align: right;">10:42 AM <i class="fa-solid fa-check-double" style="color: #2196F3;"></i></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Input -->
+            <div style="padding: 15px 20px; background: #f0f0f0; display: flex; align-items: center; gap: 15px;">
+                <i class="fa-solid fa-face-smile" style="color: #666; cursor: pointer; font-size: 22px;"></i>
+                <i class="fa-solid fa-paperclip" style="color: #666; cursor: pointer; font-size: 20px;"></i>
+                <input type="text" placeholder="Type a message..." style="flex: 1; border: none; border-radius: 20px; padding: 12px 18px; font-size: 14px; outline: none; background: white; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);">
+                <button style="width: 45px; height: 45px; border-radius: 50%; background: #00897B; color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: 0.2s;" onclick="alert('Message Sent!')"><i class="fa-solid fa-paper-plane" style="margin-right: 2px;"></i></button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        function openClubChat(clubName) {
+            document.getElementById('chatClubName').innerText = clubName;
+            document.getElementById('clubChatModal').style.display = 'flex';
+        }
         function openPdfViewer(url, title) {
             document.getElementById('pdfViewerTitle').innerText = title;
             document.getElementById('pdfIframe').src = url;
