@@ -22,8 +22,9 @@ public class DBConnection {
 
             //For Local Hosting
             if (dbUrl == null) {
-                dbUrl = "jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/college_reinforcement?sslMode=VERIFY_IDENTITY&tls=true";
-                dbUser = "3eMLvrt7NMcr7hs.root"; // 
+                //dbUrl = "jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/college_reinforcement?sslMode=VERIFY_IDENTITY&tls=true";
+            	dbUrl = "jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/college_reinforcement?sslMode=VERIFY_IDENTITY&autoReconnect=true";
+            	dbUser = "3eMLvrt7NMcr7hs.root"; // 
                 dbPassword = "F9US0EffLzMvzPU1"; // 
             }
 
