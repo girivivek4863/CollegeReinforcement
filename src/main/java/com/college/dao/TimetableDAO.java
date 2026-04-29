@@ -42,7 +42,7 @@ public class TimetableDAO {
     public List<Timetable> getTimetableByFilter(String course, String year, String section) {
         List<Timetable> list = new ArrayList<>();
         try {
-            String sql = "SELECT * FROM timetable WHERE course=? AND year=? AND section=? ORDER BY FIELD(day_of_week, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), start_time ASC";
+            String sql = "SELECT * FROM timetable WHERE course=? AND year=? AND section=? ORDER BY FIELD(day_of_week, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), STR_TO_DATE(start_time, '%h:%i %p') ASC";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, course);
             ps.setString(2, year);
@@ -73,7 +73,7 @@ public class TimetableDAO {
     public List<Timetable> getTimetableByDayAndBatch(String day, String course, String year, String section) {
         List<Timetable> list = new ArrayList<>();
         try {
-            String sql = "SELECT * FROM timetable WHERE day_of_week = ? AND course = ? AND year = ? AND section = ? ORDER BY start_time ASC";
+            String sql = "SELECT * FROM timetable WHERE day_of_week = ? AND course = ? AND year = ? AND section = ? ORDER BY STR_TO_DATE(start_time, '%h:%i %p') ASC";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, day);
             ps.setString(2, course);

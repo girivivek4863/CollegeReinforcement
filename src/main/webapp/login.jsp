@@ -87,7 +87,7 @@
         height: 100%;
         width: 100%;
         object-fit: cover; 
-        object-position: center;
+        object-position: right;
     }
 
     .carousel-caption {
@@ -233,9 +233,14 @@
                 <p class="form-subtext">Enter your credentials to access portal.</p>
 
                 <%
+                    String errorMsg = (String) session.getAttribute("errorMsg");
                     String failedMsg = (String) session.getAttribute("failedMsg");
                     String succMsg = (String) session.getAttribute("succMsg");
-                    if (failedMsg != null) {
+                    if (errorMsg != null) {
+                %>
+                    <div class="alert alert-danger py-2 text-start" style="font-size:0.85rem;"><%= errorMsg %></div>
+                <% session.removeAttribute("errorMsg"); } 
+                   if (failedMsg != null) {
                 %>
                     <div class="alert alert-danger py-2 text-start" style="font-size:0.85rem;"><%= failedMsg %></div>
                 <% session.removeAttribute("failedMsg"); } 

@@ -223,6 +223,9 @@
         <a class="nav-link" onclick="showSection('announcements', this)">
             <i class="fas fa-bullhorn"></i> Announcements
         </a>
+        <a class="nav-link" onclick="showSection('admin-reminders', this)">
+            <i class="fas fa-bell"></i> Reminders
+        </a>
         <div style="margin-top: auto; padding-top: 200px;">
             <a class="nav-link text-danger" href="LogoutServlet">
                 <i class="fas fa-sign-out-alt"></i> Logout
@@ -591,6 +594,69 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+
+    <div id="admin-reminders" class="card-box">
+        <h5 class="fw-bold mb-4 text-secondary">Publish New Reminder</h5>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <form action="ReminderActionServlet" method="post" class="p-4 border rounded bg-white">
+                    <input type="hidden" name="action" value="add">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">TITLE</label>
+                        <input type="text" name="title" class="form-control" placeholder="Enter reminder title (e.g. Submit Assignment)" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">DEADLINE</label>
+                        <input type="text" name="deadline" class="form-control" placeholder="e.g. May 10, 11:59 PM" required>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted">COURSE</label>
+                            <select name="course" class="form-select">
+                                <option value="All" selected>All Courses</option>
+                                <option value="B.Tech CSE">B.Tech CSE</option>
+                                <option value="B.Tech IT">B.Tech IT</option>
+                                <option value="B.Tech ECE">B.Tech ECE</option>
+                                <option value="B.Tech Mechanical">B.Tech Mechanical</option>
+                                <option value="B.Tech Civil">B.Tech Civil</option>
+                                <option value="BCA">BCA</option>
+                                <option value="BCA (Data Science)">BCA (Data Science)</option>
+                                <option value="MCA">MCA</option>
+                                <option value="BBA">BBA</option>
+                                <option value="MBA">MBA</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted">YEAR</label>
+                            <select name="year" class="form-select">
+                                <option value="All" selected>All Years</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted">SECTION</label>
+                            <select name="section" class="form-select">
+                                <option value="All" selected>All Sections</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="G">G</option>
+                                <option value="H">H</option>
+                                <option value="I">I</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Publish Reminder</button>
+                </form>
+            </div>
         </div>
     </div>
 

@@ -516,15 +516,15 @@
                         <span class="widget-title">Quick Actions</span>
                     </div>
                     <div class="quick-actions-grid">
-                        <a href="${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf" target="_blank" class="qa-item">
+                        <a href="javascript:void(0)" onclick="openPdfViewer('${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf', 'Syllabus')" class="qa-item">
                             <div class="qa-icon" style="color: #2196F3; background: #E3F2FD;"><i class="fa-solid fa-file-lines"></i></div>
                             <span>Syllabus</span>
                         </a>
-                        <a href="${pageContext.request.contextPath}/docs/academic_calendar_2026.pdf" target="_blank" class="qa-item">
+                        <a href="javascript:void(0)" onclick="openPdfViewer('${pageContext.request.contextPath}/docs/academic_calendar_2026.pdf', 'Academic Calendar')" class="qa-item">
                             <div class="qa-icon" style="color: #FF9800; background: #FFF3E0;"><i class="fa-regular fa-calendar"></i></div>
                             <span>Academic Calendar</span>
                         </a>
-                        <a href="https://haldwani.gehu.in/pyqs/" target="_blank" class="qa-item">
+                        <a href="https://haldwani.gehu.in/pyqs/" class="qa-item">
                             <div class="qa-icon" style="color: #9C27B0; background: #F3E5F5;"><i class="fa-solid fa-file-pdf"></i></div>
                             <span>PYQs</span>
                         </a>
@@ -539,20 +539,54 @@
                 <div class="dashboard-card reminders-card">
                     <div class="widget-header">
                         <span class="widget-title">Reminders Widget</span>
+                        <span class="view-all" onclick="document.getElementById('remindersModal').style.display='flex'">All</span>
                     </div>
                     <div style="overflow-y: auto; flex-grow: 1; padding-right: 5px;">
-                        <div class="reminder-item">
-                            <div class="reminder-title">Project Submission</div>
-                            <div class="reminder-time">Tomorrow, 11:59 PM</div>
+                    <%
+                        com.college.dao.ReminderDAO remDao = new com.college.dao.ReminderDAO(com.college.dao.DBConnection.getConnection());
+                        java.util.List<com.college.model.Reminder> userReminders = new java.util.ArrayList<>();
+                        if(currentUser != null) {
+                            userReminders = remDao.getRemindersForUser(
+                                currentUser.getEmail(), 
+                                currentUser.getCourse() != null ? currentUser.getCourse() : "", 
+                                String.valueOf(currentUser.getYear()), 
+                                currentUser.getSection() != null ? currentUser.getSection() : ""
+                            );
+                        }
+                        int pendingCount = 0;
+                        int completedCount = 0;
+                        for(com.college.model.Reminder r : userReminders) {
+                            if ("COMPLETED".equals(r.getStatus())) { completedCount++; continue; }
+                            pendingCount++;
+                            String borderCol = "PERSONAL".equals(r.getType()) ? "#2196F3" : "var(--danger-color)";
+                            String bgCol = "PERSONAL".equals(r.getType()) ? "#F4F8FB" : "#FDF3F3";
+                    %>
+                        <div class="reminder-item" style="background: <%= bgCol %>; border-left-color: <%= borderCol %>; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div class="reminder-title">
+                                    <%= r.getTitle() %>
+                                    <% if("ADMIN".equals(r.getType())) { %>
+                                        <span style="background:var(--danger-color); color:white; font-size:9px; padding:2px 5px; border-radius:4px; margin-left:5px;">ADMIN</span>
+                                    <% } %>
+                                </div>
+                                <div class="reminder-time"><%= r.getDeadline() %></div>
+                            </div>
+                            <form action="ReminderActionServlet" method="post" style="margin:0;">
+                                <input type="hidden" name="action" value="updateStatus">
+                                <input type="hidden" name="id" value="<%= r.getId() %>">
+                                <input type="hidden" name="status" value="COMPLETED">
+                                <button type="submit" style="background:none; border:none; color:#cbd5e1; cursor:pointer; transition: 0.2s;" onmouseover="this.style.color='var(--success-color)'" onmouseout="this.style.color='#cbd5e1'" title="Mark as Complete"><i class="fa-regular fa-circle-check fa-lg"></i></button>
+                            </form>
                         </div>
-                        <div class="reminder-item" style="background: #F4F8FB; border-left-color: #2196F3;">
-                            <div class="reminder-title">Library Book Due</div>
-                            <div class="reminder-time">May 1st</div>
-                        </div>
-                        <div class="reminder-item" style="background: #FDF3F3; border-left-color: var(--danger-color);">
-                            <div class="reminder-title">Hostel Fees</div>
-                            <div class="reminder-time">May 10th</div>
-                        </div>
+                    <%
+                        }
+                        if(pendingCount == 0) {
+                            out.print("<div style='text-align:center; padding:10px; color:#999; font-size:12px;'>No pending reminders.</div>");
+                        }
+                    %>
+                    </div>
+                    <div style="margin-top: 10px; text-align: center;">
+                        <button onclick="document.getElementById('addReminderModal').style.display='flex'" style="background:var(--accent-tint); color:var(--accent-color); border:1px dashed var(--accent-color); padding:8px 15px; border-radius:12px; font-size:12px; font-weight:600; cursor:pointer; width:100%;"><i class="fa-solid fa-plus"></i> Add Personal Reminder</button>
                     </div>
                 </div>
             </div>
@@ -579,11 +613,28 @@
                         </div>
                     <%
                         } else if(todayClasses != null && !todayClasses.isEmpty()) {
+                            java.time.LocalTime nowTime = java.time.LocalTime.now();
+                            java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+                            int activeIndex = -1;
+                            for (int i = 0; i < todayClasses.size(); i++) {
+                                try {
+                                    java.time.LocalTime startT = java.time.LocalTime.parse(todayClasses.get(i).getStartTime(), dtf);
+                                    java.time.LocalTime endT = java.time.LocalTime.parse(todayClasses.get(i).getEndTime(), dtf);
+                                    if (!nowTime.isBefore(startT) && nowTime.isBefore(endT)) {
+                                        activeIndex = i;
+                                        break;
+                                    } else if (nowTime.isBefore(startT) && activeIndex == -1) {
+                                        activeIndex = i;
+                                    }
+                                } catch (Exception e) {}
+                            }
+                            if (activeIndex == -1) activeIndex = 0;
+
                             int count = 0;
                             for(Timetable cls : todayClasses) {
                                 if(count < 5) { 
                     %>
-                            <div class="tt-row <%= count == 0 ? "active" : "" %>">
+                            <div class="tt-row <%= count == activeIndex ? "active" : "" %>">
                                 <div class="tt-time"><%= cls.getStartTime() %> - <%= cls.getEndTime() %></div> 
                                 <div class="tt-sub">
                                     <%= cls.getSubjectName() %>
@@ -790,7 +841,84 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="pdfViewerModal">
+        <div class="modal-box" style="width: 90%; max-width: 800px; height: 85vh; display: flex; flex-direction: column;">
+            <i class="fa-solid fa-xmark modal-close" onclick="closePdfViewer()"></i>
+            <div class="modal-title" id="pdfViewerTitle" style="margin-bottom: 10px;">Document Viewer</div>
+            <iframe id="pdfIframe" src="" style="flex-grow: 1; width: 100%; border: none; border-radius: 12px; background: white;"></iframe>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="remindersModal">
+        <div class="modal-box">
+            <i class="fa-solid fa-xmark modal-close" onclick="document.getElementById('remindersModal').style.display='none'"></i>
+            <div class="modal-title" style="font-size:18px;">All Reminders</div>
+            <div style="font-size:13px; font-weight:600; margin-bottom:10px; color:var(--text-secondary);">
+                Pending: <%= pendingCount %> | Completed: <%= completedCount %>
+            </div>
+            <div style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+            <%
+                for(com.college.model.Reminder r : userReminders) {
+                    boolean isComp = "COMPLETED".equals(r.getStatus());
+            %>
+                <div class="reminder-item" style="border-left-color: <%= isComp ? "var(--success-color)" : "var(--warning-color)" %>; display:flex; justify-content:space-between; align-items:center; opacity: <%= isComp ? "0.6" : "1" %>;">
+                    <div>
+                        <div class="reminder-title" style="<%= isComp ? "text-decoration: line-through;" : "" %>">
+                            <%= r.getTitle() %>
+                            <% if("ADMIN".equals(r.getType())) { %>
+                                <span style="background:var(--danger-color); color:white; font-size:9px; padding:2px 5px; border-radius:4px; margin-left:5px;">ADMIN</span>
+                            <% } %>
+                        </div>
+                        <div class="reminder-time"><%= r.getDeadline() %></div>
+                    </div>
+                    <% if(isComp) { %>
+                    <div style="display: flex; gap: 10px;">
+                        <form action="ReminderActionServlet" method="post" style="margin:0;">
+                            <input type="hidden" name="action" value="updateStatus">
+                            <input type="hidden" name="id" value="<%= r.getId() %>">
+                            <input type="hidden" name="status" value="PENDING">
+                            <button type="submit" style="background:none; border:none; color:var(--warning-color); cursor:pointer;" title="Undo (Mark as Pending)"><i class="fa-solid fa-rotate-left"></i></button>
+                        </form>
+                        <form action="ReminderActionServlet" method="post" style="margin:0;">
+                            <input type="hidden" name="action" value="updateStatus">
+                            <input type="hidden" name="id" value="<%= r.getId() %>">
+                            <input type="hidden" name="status" value="DELETED">
+                            <button type="submit" style="background:none; border:none; color:var(--danger-color); cursor:pointer;" title="Delete Reminder"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </div>
+                    <% } %>
+                </div>
+            <%
+                }
+            %>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addReminderModal">
+        <div class="modal-box">
+            <i class="fa-solid fa-xmark modal-close" onclick="document.getElementById('addReminderModal').style.display='none'"></i>
+            <div class="modal-title" style="font-size:18px;">Add Personal Reminder</div>
+            <form action="ReminderActionServlet" method="POST">
+                <input type="hidden" name="action" value="add">
+                <input type="text" name="title" placeholder="Reminder Title (e.g. Do Assignment)" required style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <input type="text" name="deadline" placeholder="Deadline (e.g. Tomorrow, 5 PM)" required style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <button type="submit" class="btn-save" style="width:100%;">Add Reminder</button>
+            </form>
+        </div>
+    </div>
+
     <script>
+        function openPdfViewer(url, title) {
+            document.getElementById('pdfViewerTitle').innerText = title;
+            document.getElementById('pdfIframe').src = url;
+            document.getElementById('pdfViewerModal').style.display = 'flex';
+        }
+        function closePdfViewer() {
+            document.getElementById('pdfViewerModal').style.display = 'none';
+            document.getElementById('pdfIframe').src = '';
+        }
+
         // --- LIVE DATE LOGIC ---
         function updateDate() {
             const now = new Date();
@@ -892,6 +1020,9 @@
                 const profileLink = document.querySelector('a[onclick*="showSection(\\\'profile\\\'"]');
                 if (profileLink) showSection('profile', profileLink);
                 else showSection('profile', null);
+            }
+            if(urlParams.get('modal') === 'reminders') {
+                document.getElementById('remindersModal').style.display = 'flex';
             }
         });
     </script>

@@ -30,6 +30,29 @@ public class DBConnection {
 
             conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword);
 
+            try {
+                java.sql.Statement stmt = conn.createStatement();
+                String createRemindersTable = "CREATE TABLE IF NOT EXISTS reminders (" +
+                        "id INT AUTO_INCREMENT PRIMARY KEY," +
+                        "title VARCHAR(255) NOT NULL," +
+                        "deadline VARCHAR(100)," +
+                        "type VARCHAR(50)," + 
+                        "user_email VARCHAR(100)," +
+                        "course VARCHAR(50)," +
+                        "year VARCHAR(50)," +
+                        "section VARCHAR(50)" +
+                        ")";
+                stmt.execute(createRemindersTable);
+
+                String createStatusTable = "CREATE TABLE IF NOT EXISTS reminder_status (" +
+                        "id INT AUTO_INCREMENT PRIMARY KEY," +
+                        "reminder_id INT," +
+                        "user_email VARCHAR(100)," +
+                        "status VARCHAR(50)" + 
+                        ")";
+                stmt.execute(createStatusTable);
+            } catch (Exception e) {}
+
         } catch (Exception e) {
             e.printStackTrace();
         }
