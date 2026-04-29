@@ -386,6 +386,18 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-30px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
+        /* Global Search Dropdown CSS */
+        .search-dropdown { position: absolute; top: calc(100% + 15px); left: 0; width: 400px; max-height: 450px; overflow-y: auto; background: white; border-radius: 16px; box-shadow: 0 15px 50px rgba(0,0,0,0.15); z-index: 1000; border: 1px solid #f0f0f0; animation: fadeIn 0.2s ease; }
+        .search-dropdown::-webkit-scrollbar { width: 6px; }
+        .search-dropdown::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+        .search-item { padding: 15px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.2s; border-bottom: 1px solid #f8f8f8; text-decoration: none; color: inherit; }
+        .search-item:last-child { border-bottom: none; }
+        .search-item:hover, .search-item.selected { background: #f8f9fc; }
+        .search-item-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .search-item-content { flex: 1; overflow: hidden; }
+        .search-item-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .search-item-desc { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     </style>
 </head>
 <body>
@@ -442,9 +454,11 @@
             </div>
             
             <div style="display: flex; gap: 20px; align-items: center;">
-                <div class="search-bar">
+                <div class="search-bar" style="position: relative;">
                     <i class="fa-solid fa-magnifying-glass" style="color: var(--text-secondary);"></i>
-                    <input type="text" placeholder="Search resources...">
+                    <input type="text" id="globalSearchInput" placeholder="Search resources..." autocomplete="off" onkeyup="handleGlobalSearch(this.value, event)" onclick="handleGlobalSearch(this.value, event)">
+                    <!-- Global Search Dropdown -->
+                    <div id="globalSearchDropdown" class="search-dropdown" style="display:none;"></div>
                 </div>
                 
                 <div class="icon-btn"><i class="fa-solid fa-bell"></i></div> 
@@ -2308,7 +2322,190 @@
             if (trigger && dropdown && !trigger.contains(e.target) && !dropdown.contains(e.target)) {
                 dropdown.classList.remove('active');
             }
+
+            const searchBar = document.querySelector('.search-bar');
+            if (searchBar && !searchBar.contains(e.target)) {
+                const searchDropdown = document.getElementById('globalSearchDropdown');
+                if (searchDropdown) searchDropdown.style.display = 'none';
+            }
         });
+
+        // ===== GLOBAL SEARCH ENGINE =====
+        const searchData = [
+            // UI Navigation
+            { title: "Dashboard", desc: "View today's timetable and announcements", type: "Page", icon: "fa-solid fa-house", color: "#D32F2F", bg: "#FFEBEE", action: "showSection('dashboard', document.querySelector('.nav-links a:nth-child(1)'))", keywords: ["home", "main", "timetable", "today", "start"] },
+            { title: "Academic Records", desc: "View attendance, marks and performance", type: "Page", icon: "fa-solid fa-book-open", color: "#1976D2", bg: "#E3F2FD", action: "showSection('academic', document.querySelector('.nav-links a:nth-child(2)'))", keywords: ["marks", "grades", "attendance", "performance", "result", "gpa"] },
+            { title: "Library", desc: "Search books, issued items and dues", type: "Page", icon: "fa-solid fa-book-bookmark", color: "#388E3C", bg: "#E8F5E9", action: "showSection('library', document.querySelector('.nav-links a:nth-child(3)'))", keywords: ["books", "issue", "return", "fine", "read"] },
+            { title: "Hostel", desc: "Hostel details, room allocation, mess menu", type: "Page", icon: "fa-solid fa-bed", color: "#FBC02D", bg: "#FFFDE7", action: "showSection('hostel', document.querySelector('.nav-links a:nth-child(4)'))", keywords: ["room", "mess", "food", "warden", "leave"] },
+            { title: "Lost & Found", desc: "Report lost items or claim found ones", type: "Page", icon: "fa-solid fa-box-open", color: "#8E24AA", bg: "#F3E5F5", action: "showSection('lostfound', document.querySelector('.nav-links a:nth-child(5)'))", keywords: ["lost", "found", "missing", "report", "claim", "item"] },
+            { title: "Clubs & Societies", desc: "Explore and join university clubs", type: "Page", icon: "fa-solid fa-users", color: "#0097A7", bg: "#E0F7FA", action: "showSection('clubs', document.querySelector('.nav-links a:nth-child(6)'))", keywords: ["clubs", "society", "group", "join", "activities"] },
+            { title: "Campus Map / Navigate", desc: "Find your way around the campus", type: "Page", icon: "fa-solid fa-map-location-dot", color: "#E64A19", bg: "#FBE9E7", action: "showSection('navigate', document.querySelector('.nav-links a:nth-child(7)'))", keywords: ["map", "location", "navigate", "directions", "building", "block"] },
+            { title: "Feedback", desc: "Share suggestions and report issues", type: "Page", icon: "fa-solid fa-comment-dots", color: "#455A64", bg: "#ECEFF1", action: "showSection('feedback', document.querySelector('.nav-links a:nth-child(8)'))", keywords: ["feedback", "suggest", "report", "issue", "bug", "help"] },
+            
+            // Modals & Settings
+            { title: "Edit Profile", desc: "Update personal details and photo", type: "Settings", icon: "fa-solid fa-user-pen", color: "#D32F2F", bg: "#FFEBEE", action: "showSection('profile', null)", keywords: ["profile", "edit", "photo", "dp", "name", "password"] },
+            { title: "Settings & Privacy", desc: "Theme, notifications and account security", type: "Settings", icon: "fa-solid fa-gear", color: "#607D8B", bg: "#ECEFF1", action: "openSettingsModal()", keywords: ["settings", "privacy", "security", "theme", "dark mode", "font", "account"] },
+            { title: "Help & Support", desc: "FAQs, contact IT helpdesk and resources", type: "Support", icon: "fa-solid fa-circle-question", color: "#6366F1", bg: "#EEF2FF", action: "openHelpModal()", keywords: ["help", "support", "faq", "contact", "email", "ticket"] },
+            { title: "Logout", desc: "Sign out of your account securely", type: "Action", icon: "fa-solid fa-power-off", color: "#EE5D50", bg: "#FFF5F5", action: "window.location.href='LogoutServlet'", keywords: ["logout", "sign out", "exit", "leave"] },
+
+            // Quick Actions
+            { title: "Syllabus", desc: "Download course syllabus", type: "Quick Action", icon: "fa-solid fa-file-pdf", color: "#1976D2", bg: "#E3F2FD", action: "openPdfViewer('${pageContext.request.contextPath}/docs/syllabus_sem4_2026.pdf', 'Syllabus')", keywords: ["syllabus", "course", "curriculum", "subject"] },
+            { title: "Academic Calendar", desc: "View semester calendar and holidays", type: "Quick Action", icon: "fa-solid fa-calendar", color: "#F57C00", bg: "#FFF3E0", action: "openPdfViewer('${pageContext.request.contextPath}/docs/academic_calendar_2026.pdf', 'Academic Calendar')", keywords: ["calendar", "holidays", "schedule", "dates", "events"] },
+            { title: "PYQs (Previous Year Questions)", desc: "Download past exam papers", type: "Quick Action", icon: "fa-solid fa-file-pdf", color: "#8E24AA", bg: "#F3E5F5", action: "window.open('https://haldwani.gehu.in/pyqs/', '_blank')", keywords: ["pyq", "previous", "year", "questions", "papers", "exams"] },
+            { title: "Notes & Study Material", desc: "Access class notes and slides", type: "Quick Action", icon: "fa-solid fa-book", color: "#388E3C", bg: "#E8F5E9", action: "window.open('https://forms.gle/ZYB3xxiStFcTFw618', '_blank')", keywords: ["notes", "study", "material", "slides", "ppts"] },
+
+        ];
+
+        // Dynamically scrape Hostels from the DOM
+        const hostelCards = document.querySelectorAll('#hostel .dashboard-card');
+        hostelCards.forEach(card => {
+            const titleEl = card.querySelector('h4');
+            const descEl = card.querySelector('p');
+            if(titleEl) {
+                const title = titleEl.innerText.trim();
+                const desc = descEl ? descEl.innerText.trim() : "Campus Hostel";
+                searchData.push({
+                    title: title, desc: desc, type: "Hostel", 
+                    icon: "fa-solid fa-building", color: "#FBC02D", bg: "#FFFDE7", 
+                    action: "showSection('hostel', document.querySelector('.nav-links a:nth-child(4)'))", 
+                    keywords: title.toLowerCase().split(' ').concat(["hostel", "room", title.toLowerCase()])
+                });
+            }
+        });
+
+        // Dynamically scrape Clubs from the DOM
+        const clubCards = document.querySelectorAll('#clubs .dashboard-card');
+        clubCards.forEach(card => {
+            const titleEl = card.querySelector('h4');
+            const descEl = card.querySelector('p');
+            if(titleEl) {
+                const title = titleEl.innerText.trim();
+                const desc = descEl ? descEl.innerText.trim() : "Campus Club";
+                searchData.push({
+                    title: title, desc: desc, type: "Club", 
+                    icon: "fa-solid fa-users", color: "#0097A7", bg: "#E0F7FA", 
+                    action: "showSection('clubs', document.querySelector('.nav-links a:nth-child(6)'))", 
+                    keywords: title.toLowerCase().split(' ').concat(["club", "society", "group", title.toLowerCase()])
+                });
+            }
+        });
+        
+        // Push Generic Announcements
+        searchData.push({ title: "Fee Payment Deadline", desc: "Urgent - April 30th", type: "Announcement", icon: "fa-solid fa-bullhorn", color: "#D32F2F", bg: "#FFEBEE", action: "alert('Redirecting to fee portal...')", keywords: ["fee", "payment", "due", "deadline", "money"] });
+        searchData.push({ title: "Mid-Semester Exams Schedule", desc: "Exam Timetable Released", type: "Announcement", icon: "fa-solid fa-file-lines", color: "#1976D2", bg: "#E3F2FD", action: "alert('Downloading exam schedule PDF...')", keywords: ["exam", "midsem", "schedule", "datesheet", "timetable"] });
+
+
+        let searchTimeout = null;
+
+        function handleGlobalSearch(query, event) {
+            const dropdown = document.getElementById('globalSearchDropdown');
+            const items = dropdown.querySelectorAll('.search-item');
+            
+            // Handle Keyboard Navigation
+            if (event && (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter')) {
+                let currentIndex = -1;
+                items.forEach((item, index) => { if (item.classList.contains('selected')) currentIndex = index; });
+                
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    if (currentIndex < items.length - 1) {
+                        if(currentIndex >= 0) items[currentIndex].classList.remove('selected');
+                        items[currentIndex + 1].classList.add('selected');
+                        items[currentIndex + 1].scrollIntoView({block: 'nearest'});
+                    }
+                } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    if (currentIndex > 0) {
+                        items[currentIndex].classList.remove('selected');
+                        items[currentIndex - 1].classList.add('selected');
+                        items[currentIndex - 1].scrollIntoView({block: 'nearest'});
+                    }
+                } else if (event.key === 'Enter') {
+                    event.preventDefault();
+                    if (currentIndex >= 0) {
+                        items[currentIndex].click();
+                    } else if (items.length > 0) {
+                        items[0].click(); // Default to first
+                    }
+                }
+                return;
+            }
+
+            query = query.trim().toLowerCase();
+            if (query.length === 0) {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const results = searchData.map(item => {
+                    let score = 0;
+                    const titleLower = item.title.toLowerCase();
+                    const descLower = item.desc.toLowerCase();
+                    
+                    // Exact match in title (Highest)
+                    if (titleLower === query) score += 100;
+                    // Starts with in title (Very High)
+                    else if (titleLower.startsWith(query)) score += 80;
+                    // Contains in title (High)
+                    else if (titleLower.includes(query)) score += 50;
+                    
+                    // Contains in description (Medium)
+                    if (descLower.includes(query)) score += 20;
+
+                    // Keyword match (Medium-Low)
+                    const keywordMatch = item.keywords.some(kw => kw.includes(query));
+                    if (keywordMatch) score += 30;
+
+                    return { ...item, score };
+                }).filter(item => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 8); // Top 8 results
+
+                renderSearchResults(results, query);
+            }, 200); // 200ms debounce
+        }
+
+        function renderSearchResults(results, query) {
+            const dropdown = document.getElementById('globalSearchDropdown');
+            dropdown.innerHTML = '';
+
+            if (results.length === 0) {
+                dropdown.innerHTML = 
+                    '<div style="padding: 25px; text-align: center; color: var(--text-secondary);">' +
+                        '<div style="font-size: 28px; margin-bottom: 10px; color: #ccc;"><i class="fa-solid fa-magnifying-glass-minus"></i></div>' +
+                        '<div style="font-size: 15px; font-weight: 700; color: var(--text-primary);">No results found</div>' +
+                        '<div style="font-size: 13px; margin-top: 6px;">We couldn\'t find anything matching "' + query + '".</div>' +
+                        '<div style="margin-top: 18px; font-size: 13px; padding-top: 15px; border-top: 1px solid #eee;">Need help? <a href="#" onclick="openHelpModal(); document.getElementById(\'globalSearchDropdown\').style.display=\'none\'; document.getElementById(\'globalSearchInput\').value=\'\';" style="color: var(--accent-color); font-weight: 600; text-decoration: none;">Visit IT Helpdesk</a></div>' +
+                    '</div>';
+            } else {
+                results.forEach(res => {
+                    const el = document.createElement('a');
+                    el.className = 'search-item';
+                    el.href = '#';
+                    el.onclick = function(e) {
+                        e.preventDefault();
+                        dropdown.style.display = 'none';
+                        document.getElementById('globalSearchInput').value = '';
+                        // Execute the action
+                        eval(res.action);
+                    };
+                    el.innerHTML = 
+                        '<div class="search-item-icon" style="background: ' + res.bg + '; color: ' + res.color + ';"><i class="' + res.icon + '"></i></div>' +
+                        '<div class="search-item-content">' +
+                            '<div class="search-item-title">' + highlightText(res.title, query) + '</div>' +
+                            '<div class="search-item-desc">' + res.type + ' &bull; ' + highlightText(res.desc, query) + '</div>' +
+                        '</div>';
+                    dropdown.appendChild(el);
+                });
+            }
+            dropdown.style.display = 'block';
+        }
+
+        function highlightText(text, query) {
+            if (!query) return text;
+            const regex = new RegExp('(' + query + ')', "gi");
+            return text.replace(regex, "<span style='color: var(--accent-color); background: rgba(211,47,47,0.1); padding: 0 2px; border-radius: 4px; font-weight: 700;'>$1</span>");
+        }
 
         // Tab Persistence logic
         window.addEventListener('DOMContentLoaded', () => {
