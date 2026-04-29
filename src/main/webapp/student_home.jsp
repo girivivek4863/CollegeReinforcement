@@ -78,6 +78,8 @@
             --bg-card: #FFFFFF; 
             --text-primary: #2B3674;
             --text-secondary: #A3AED0;
+            --border-color: #E2E8F0;
+            --modal-backdrop: rgba(255, 255, 255, 0.4);
             
             --accent-color: #D32F2F; 
             --accent-gradient: linear-gradient(135deg, #D32F2F 0%, #FF5252 100%);
@@ -93,11 +95,36 @@
             --sidebar-width-closed: 90px; 
             
             --accent-tint: rgba(211, 47, 47, 0.06); 
+            --hover-bg: #F8FAFC;
+            --input-bg: #FFFFFF;
+            --bg-inverted: #2B3674;
+            --text-inverted: #FFFFFF;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #121212;
+            --bg-card: #1E1E1E;
+            --text-primary: #E0E0E0;
+            --text-secondary: #9E9E9E;
+            --border-color: #333333;
+            --modal-backdrop: rgba(0, 0, 0, 0.75);
+            
+            --shadow-soft: 0px 4px 20px rgba(0, 0, 0, 0.5);
+            --shadow-deep: 0px 10px 40px rgba(0, 0, 0, 0.8);
+            --accent-tint: rgba(211, 47, 47, 0.15); 
+            --hover-bg: #2C2C2C;
+            --input-bg: #121212;
+            --bg-inverted: #E0E0E0;
+            --text-inverted: #121212;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
         body { background-color: var(--bg-body); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; padding: 15px; gap: 20px; }
 
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]), textarea, select {
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+        }
         /* --- AESTHETIC FLOATING SIDEBAR --- */
         .sidebar { 
             width: var(--sidebar-width-open); 
@@ -185,8 +212,8 @@
 
         .quick-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-grow: 1; }
         .qa-item { background: #F8F9FC; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 10px; text-decoration: none; color: var(--text-primary); font-weight: 600; font-size: 12px; transition: 0.3s; text-align: center; }
-        .qa-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); color: var(--accent-color); background: white; border: 1px solid var(--accent-color); }
-        .qa-icon { width: 35px; height: 35px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-color); font-size: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .qa-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); color: var(--accent-color); background: var(--bg-card); border: 1px solid var(--accent-color); }
+        .qa-icon { width: 35px; height: 35px; background: var(--bg-card); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-color); font-size: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
 
         /* Today's Timetable styles - updated for active state */
         .tt-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; padding: 12px; border-radius: 12px; background: transparent; }
@@ -199,7 +226,7 @@
         .tt-row.active .tt-loc { color: #1976D2; }
 
         /* Today Schedule timeline styles */
-        .schedule-timeline { display: flex; flex-direction: column; gap: 12px; position: relative; padding-left: 15px; border-left: 2px solid #eee; margin-left: 10px; flex-grow: 1; overflow-y: auto; }
+        .schedule-timeline { display: flex; flex-direction: column; gap: 12px; position: relative; padding-left: 15px; border-left: 2px solid var(--border-color); margin-left: 10px; flex-grow: 1; overflow-y: auto; }
         .timeline-item { position: relative; }
         .timeline-dot { position: absolute; left: -21px; top: 2px; width: 10px; height: 10px; border-radius: 50%; }
         .timeline-dot.primary { background: #2196F3; box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2); }
@@ -225,7 +252,7 @@
         .reminder-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
         .reminder-time { font-size: 11px; color: var(--text-secondary); }
         
-        .announcement-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee; align-items: center; }
+        .announcement-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-color); align-items: center; }
         .announcement-item:last-child { border-bottom: none; }
         .badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; color: white; }
         .badge-urgent { background: var(--danger-color); }
@@ -238,17 +265,17 @@
         .slide-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.1) 100%); }
         .slide-content { position: relative; z-index: 2; padding: 40px; color: white; display: flex; flex-direction: column; justify-content: center; height: 100%; width: 70%; }
         .slide-content h2 { font-size: 32px; margin-bottom: 10px; text-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        .btn-slide { padding: 10px 25px; background: white; color: black; border:none; border-radius: 20px; font-weight: 700; cursor: pointer; width: fit-content; margin-top: 20px; }
+        .btn-slide { padding: 10px 25px; background: var(--bg-card); color: black; border:none; border-radius: 20px; font-weight: 700; cursor: pointer; width: fit-content; margin-top: 20px; }
         .slider-nav { position: absolute; bottom: 20px; right: 20px; display: flex; gap: 10px; z-index: 10; }
         .nav-arrow { background: rgba(255,255,255,0.2); width: 40px; height: 40px; border-radius: 50%; display:flex; align-items:center; justify-content:center; color:white; cursor:pointer; backdrop-filter: blur(5px); }
-        .nav-arrow:hover { background: white; color: black; }
+        .nav-arrow:hover { background: var(--bg-card); color: black; }
         
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
         .modal-box { background: var(--bg-card); width: 90%; max-width: 500px; border-radius: var(--border-radius); padding: 30px; box-shadow: var(--shadow-deep); position: relative; animation: slideDown 0.3s ease-out; }
         @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .modal-close { position: absolute; top: 20px; right: 20px; cursor: pointer; font-size: 20px; color: var(--text-secondary); transition: 0.3s; }
         .modal-close:hover { color: var(--danger-color); transform: scale(1.1); }
-        .modal-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .modal-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; }
 
         @media screen and (max-width: 1024px) {
             body { padding: 10px; gap: 10px; }
@@ -278,7 +305,7 @@
         
         .profile-dropdown.active { display: block; }
 
-        .dropdown-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 2px solid #eee; }
+        .dropdown-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 2px solid var(--border-color); }
         
         .profile-circle {
             width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; 
@@ -292,7 +319,7 @@
 
         .dropdown-links { list-style: none; width: 100%; display: flex; flex-direction: column; gap: 10px; }
         
-        .dropdown-links a { display: flex; align-items: center; gap: 15px; padding: 15px 20px; color: #555; text-decoration: none; font-weight: 500; font-size: 14px; border-radius: 16px; transition: all 0.3s ease; position: relative; }
+        .dropdown-links a { display: flex; align-items: center; gap: 15px; padding: 15px 20px; color: var(--text-secondary); text-decoration: none; font-weight: 500; font-size: 14px; border-radius: 16px; transition: all 0.3s ease; position: relative; }
         
         .dropdown-links a:hover { background: var(--accent-tint); color: var(--accent-color); transform: scale(1.02); }
         .dropdown-links i:not(.arrow-right) { font-size: 18px; width: 20px; text-align: center; color: var(--text-secondary); transition: 0.3s; }
@@ -336,7 +363,7 @@
         .profile-heading { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 40px; position: relative; z-index: 2;}
         
         .profile-card-container { display: flex; justify-content: center; position: relative; z-index: 2;}
-        .profile-card { background: white; width: 100%; max-width: 800px; border-radius: var(--border-radius); box-shadow: var(--shadow-deep); padding: 70px 40px 40px; position: relative; margin-bottom: 50px; }
+        .profile-card { background: var(--bg-card); width: 100%; max-width: 800px; border-radius: var(--border-radius); box-shadow: var(--shadow-deep); padding: 70px 40px 40px; position: relative; margin-bottom: 50px; }
         
         .dp-wrapper { position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 120px; height: 120px; z-index: 10; }
         
@@ -344,16 +371,16 @@
         .dp-container:hover { opacity: 0.9; }
         .dp-container img { width: 100%; height: 100%; object-fit: cover; }
         
-        .edit-dp-btn { position: absolute; bottom: 0px; right: 0px; background: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow-soft); color: var(--text-secondary); z-index: 10; border: 1px solid #eee; transition: 0.3s; }
+        .edit-dp-btn { position: absolute; bottom: 0px; right: 0px; background: var(--bg-card); width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow-soft); color: var(--text-secondary); z-index: 10; border: 1px solid var(--border-color); transition: 0.3s; }
         .edit-dp-btn:hover { color: var(--accent-color); }
         
-        .profile-form-group { display: flex; align-items: center; justify-content: space-between; padding: 15px; border: 1px solid #eee; border-radius: 12px; margin-bottom: 15px; background: #fafafa; transition: 0.3s; }
+        .profile-form-group { display: flex; align-items: center; justify-content: space-between; padding: 15px; border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 15px; background: var(--hover-bg); transition: 0.3s; }
         .profile-form-group label { font-weight: 600; color: var(--text-primary); font-size: 14px; width: 120px; flex-shrink: 0; }
         .profile-form-group input { border: none; background: transparent; font-size: 14px; color: var(--text-primary); width: 100%; outline: none; transition: 0.3s; }
         
         /* Editable Input Styling */
         .editable-input[readonly] { cursor: not-allowed; opacity: 0.7; }
-        .editable-input:not([readonly]) { background: white; padding: 5px 10px; border-radius: 5px; border: 1px solid var(--accent-color); box-shadow: 0 0 5px rgba(211,47,47,0.1); cursor: text; opacity: 1; }
+        .editable-input:not([readonly]) { background: var(--input-bg); padding: 5px 10px; border-radius: 5px; border: 1px solid var(--accent-color); box-shadow: 0 0 5px rgba(211,47,47,0.1); cursor: text; opacity: 1; }
         
         .profile-form-group .icon { color: var(--text-secondary); cursor: pointer; transition: 0.3s; padding: 5px; }
         .profile-form-group .icon:hover { color: var(--accent-color); }
@@ -364,10 +391,10 @@
         .btn-actions { display: flex; justify-content: center; gap: 20px; margin-top: 30px; flex-wrap: wrap; }
         .btn-save { background: var(--accent-gradient); color: white; border: none; padding: 12px 40px; border-radius: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(211,47,47,0.3); transition: 0.3s; }
         .btn-save:hover { transform: translateY(-2px); }
-        .btn-pwd { background: white; color: var(--text-primary); border: 2px solid #eee; padding: 10px 30px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-pwd { background: var(--bg-card); color: var(--text-primary); border: 2px solid var(--border-color); padding: 10px 30px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.3s; }
         .btn-pwd:hover { border-color: var(--text-secondary); }
 
-        .fixed-request-btn { position: absolute; bottom: 20px; right: 20px; background: white; color: var(--text-secondary); border: 1px solid #ddd; padding: 10px 20px; border-radius: 30px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-soft); transition: 0.3s; z-index: 2; }
+        .fixed-request-btn { position: absolute; bottom: 20px; right: 20px; background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 30px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-soft); transition: 0.3s; z-index: 2; }
         .fixed-request-btn:hover { color: var(--text-primary); border-color: var(--text-primary); }
 
         /* Full Image Modal */
@@ -379,7 +406,7 @@
         .settings-toggle { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
         .settings-toggle input { opacity: 0; width: 0; height: 0; }
         .settings-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ddd; border-radius: 26px; transition: 0.3s; }
-        .settings-slider::before { position: absolute; content: ''; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .settings-slider::before { position: absolute; content: ''; height: 20px; width: 20px; left: 3px; bottom: 3px; background: var(--bg-card); border-radius: 50%; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
         .settings-toggle input:checked + .settings-slider { background: var(--accent-color); }
         .settings-toggle input:checked + .settings-slider::before { transform: translateX(22px); }
 
@@ -387,7 +414,7 @@
         @keyframes slideDown { from { opacity: 0; transform: translateY(-30px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
         /* Global Search Dropdown CSS */
-        .search-dropdown { position: absolute; top: calc(100% + 15px); left: 0; width: 400px; max-height: 450px; overflow-y: auto; background: white; border-radius: 16px; box-shadow: 0 15px 50px rgba(0,0,0,0.15); z-index: 1000; border: 1px solid #f0f0f0; animation: fadeIn 0.2s ease; }
+        .search-dropdown { position: absolute; top: calc(100% + 15px); left: 0; width: 400px; max-height: 450px; overflow-y: auto; background: var(--bg-card); border-radius: 16px; box-shadow: 0 15px 50px rgba(0,0,0,0.15); z-index: 1000; border: 1px solid #f0f0f0; animation: fadeIn 0.2s ease; }
         .search-dropdown::-webkit-scrollbar { width: 6px; }
         .search-dropdown::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
         .search-item { padding: 15px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.2s; border-bottom: 1px solid #f8f8f8; text-decoration: none; color: inherit; }
@@ -473,7 +500,7 @@
                     
                     <div class="profile-dropdown" id="profileDropdown">
                         <div class="dropdown-header">
-                            <div class="profile-circle" style="<%= !hasProfilePic ? "background: var(--accent-color); color: white; border: 2px solid white;" : "border: 2px solid var(--accent-color); background: white;" %>">
+                            <div class="profile-circle" style="<%= !hasProfilePic ? "background: var(--accent-color); color: white; border: 2px solid white;" : "border: 2px solid var(--accent-color); background: var(--bg-card);" %>">
                                 <% if(hasProfilePic) { %>
                                     <img src="<%= globalDpUrl %>" alt="User">
                                 <% } else { %>
@@ -761,7 +788,7 @@
                                     <% } %>
                                 </div>
                                 <label for="dpUpload" class="edit-dp-btn" title="Update Profile Picture"><i class="fa-solid fa-pen"></i></label>
-                                <input type="file" id="dpUpload" name="profileImage" style="display:none;" onchange="document.getElementById('dpForm').submit();">
+                                <input type="file" id="dpUpload" name="profileImage" style="background: var(--input-bg); color: var(--text-primary); display:none;" onchange="document.getElementById('dpForm').submit();">
                             </div>
                         </form>
 
@@ -792,17 +819,17 @@
                                 <i class="fa-solid fa-circle-info icon tooltip-icon"></i>
                             </div>
 
-                            <div class="profile-form-group" style="background: white;">
+                            <div class="profile-form-group" style="background: var(--bg-card);">
                                 <label>Username:</label>
                                 <input type="text" name="username" id="inpUsername" class="editable-input" value="<%= currentUser != null && currentUser.getUsername() != null ? currentUser.getUsername() : "Username123" %>" required readonly>
                                 <i class="fa-solid fa-pen icon" onclick="enableEdit('inpUsername')"></i>
                             </div>
-                            <div class="profile-form-group" style="background: white;">
+                            <div class="profile-form-group" style="background: var(--bg-card);">
                                 <label>Email:</label>
                                 <input type="email" name="email" id="inpEmail" class="editable-input" value="<%= currentUser != null && currentUser.getEmail() != null ? currentUser.getEmail() : "" %>" required readonly>
                                 <i class="fa-solid fa-pen icon" onclick="enableEdit('inpEmail')"></i>
                             </div>
-                            <div class="profile-form-group" style="background: white;">
+                            <div class="profile-form-group" style="background: var(--bg-card);">
                                 <label>Mobile No:</label>
                                 <input type="text" name="mobileNo" id="inpMobile" class="editable-input" value="<%= currentUser != null && currentUser.getMobileNo() != null ? currentUser.getMobileNo() : "98765XXXXX" %>" required readonly>
                                 <i class="fa-solid fa-pen icon" onclick="enableEdit('inpMobile')"></i>
@@ -967,7 +994,7 @@
                     </div>
                     
                     <div style="display: flex; flex-direction: column; gap: 15px;">
-                        <div style="padding: 15px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent-tint)'" onmouseout="this.style.borderColor='#eee'">
+                        <div style="padding: 15px; border: 1px solid var(--border-color); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent-tint)'" onmouseout="this.style.borderColor='var(--border-color)'">
                             <div>
                                 <div style="font-weight: 600; color: var(--text-primary);"><i class="fa-solid fa-file-contract" style="color: var(--text-secondary); margin-right: 5px;"></i> Semester 3 Final Exams</div>
                                 <div style="font-size: 12px; color: var(--text-secondary); margin-left: 20px;">Dec 2025</div>
@@ -978,7 +1005,7 @@
                             </div>
                         </div>
                         
-                        <div style="padding: 15px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent-tint)'" onmouseout="this.style.borderColor='#eee'">
+                        <div style="padding: 15px; border: 1px solid var(--border-color); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent-tint)'" onmouseout="this.style.borderColor='var(--border-color)'">
                             <div>
                                 <div style="font-weight: 600; color: var(--text-primary);"><i class="fa-solid fa-file-contract" style="color: var(--text-secondary); margin-right: 5px;"></i> Semester 4 Mid-Terms</div>
                                 <div style="font-size: 12px; color: var(--text-secondary); margin-left: 20px;">Mar 2026</div>
@@ -997,7 +1024,7 @@
                         <span class="widget-title">Academic Notices</span>
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 15px;">
-                        <div style="display: flex; gap: 15px; padding: 15px; background: #fafafa; border-radius: 12px; transition: 0.2s;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fafafa'">
+                        <div style="display: flex; gap: 15px; padding: 15px; background: var(--hover-bg); border-radius: 12px; transition: 0.2s;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fafafa'">
                             <div style="width: 45px; height: 45px; background: #FFF3E0; color: #FF9800; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; line-height: 1.1; flex-shrink: 0;">
                                 <span style="font-size: 16px;">15</span>
                                 <span style="font-size: 10px; text-transform: uppercase;">May</span>
@@ -1008,7 +1035,7 @@
                             </div>
                         </div>
                         
-                        <div style="display: flex; gap: 15px; padding: 15px; background: #fafafa; border-radius: 12px; transition: 0.2s;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fafafa'">
+                        <div style="display: flex; gap: 15px; padding: 15px; background: var(--hover-bg); border-radius: 12px; transition: 0.2s;" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fafafa'">
                             <div style="width: 45px; height: 45px; background: #E3F2FD; color: #2196F3; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; line-height: 1.1; flex-shrink: 0;">
                                 <span style="font-size: 16px;">25</span>
                                 <span style="font-size: 10px; text-transform: uppercase;">May</span>
@@ -1037,7 +1064,7 @@
                 </div>
                 <div style="position: relative; width: 300px; max-width: 100%;">
                     <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
-                    <input type="text" placeholder="Search book by title, author..." style="width: 100%; padding: 10px 15px 10px 40px; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 14px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#e0e0e0'">
+                    <input type="text" placeholder="Search book by title, author..." style="background: var(--input-bg); color: var(--text-primary); width: 100%; padding: 10px 15px 10px 40px; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 14px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#e0e0e0'">
                 </div>
             </div>
 
@@ -1075,7 +1102,7 @@
                                     <span style="background: rgba(255, 152, 0, 0.1); color: #FF9800; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;"><i class="fa-regular fa-clock"></i> Due in 1 Day</span>
                                 </td>
                                 <td style="padding: 15px; text-align: right; min-width: 200px;">
-                                    <button style="background: var(--text-primary); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-right: 8px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><i class="fa-solid fa-rotate-right"></i> Reissue</button>
+                                    <button style="background: var(--bg-inverted); color: var(--text-inverted); border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-right: 8px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><i class="fa-solid fa-rotate-right"></i> Reissue</button>
                                     <button style="background: var(--accent-tint); color: var(--accent-color); border: 1px solid var(--accent-color); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Submit</button>
                                 </td>
                             </tr>
@@ -1394,7 +1421,7 @@
                         <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Black Leather Wallet</h4>
                         <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Lost near C-Block Cafeteria. Contains College ID card and some cash.</p>
                         
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <div style="width: 30px; height: 30px; background: #1976D2; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">RS</div>
                                 <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Rahul Sharma<br><span style="color: var(--text-secondary); font-weight: 400; font-size: 10px;">28 Apr 2026</span></div>
@@ -1413,14 +1440,14 @@
                         <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">boAt Airdopes 141</h4>
                         <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Found on a desk in Lab 4, B-Block. Black color charging case.</p>
                         
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <div style="width: 30px; height: 30px; background: #E91E63; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">SG</div>
                                 <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Sneha Gupta<br><span style="color: var(--text-secondary); font-weight: 400; font-size: 10px;">29 Apr 2026</span></div>
                             </div>
                         </div>
                         
-                        <button style="width: 100%; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="alert('Claim request sent! Sneha will verify ownership details with you.')">Claim as Mine</button>
+                        <button style="width: 100%; padding: 10px; background: var(--bg-inverted); color: var(--text-inverted); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'" onclick="alert('Claim request sent! Sneha will verify ownership details with you.')">Claim as Mine</button>
                     </div>
                 </div>
 
@@ -1432,7 +1459,7 @@
                         <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Bike Keys</h4>
                         <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Lost near the main parking area. Has a Marvel Avengers keychain.</p>
                         
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <div style="width: 30px; height: 30px; background: #FF9800; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">AV</div>
                                 <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Aman Verma<br><span style="color: var(--text-secondary); font-weight: 400; font-size: 10px;">27 Apr 2026</span></div>
@@ -1451,14 +1478,14 @@
                         <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Scientific Calculator</h4>
                         <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; min-height: 40px;">Casio calculator found in the Library reading room (table 12).</p>
                         
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <div style="width: 30px; height: 30px; background: #607D8B; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;"><i class="fa-solid fa-book"></i></div>
                                 <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Librarian Desk<br><span style="color: var(--text-secondary); font-weight: 400; font-size: 10px;">29 Apr 2026</span></div>
                             </div>
                         </div>
                         
-                        <button style="width: 100%; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="alert('Claim request sent! Please visit the Library to collect it.')">Claim as Mine</button>
+                        <button style="width: 100%; padding: 10px; background: var(--bg-inverted); color: var(--text-inverted); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'" onclick="alert('Claim request sent! Please visit the Library to collect it.')">Claim as Mine</button>
                     </div>
                 </div>
 
@@ -1488,7 +1515,7 @@
                         
                         <div style="display: flex; gap: 10px;">
                             <button style="flex: 1; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Join Club</button>
-                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Developers Club')"><i class="fa-regular fa-comments"></i> Chat</button>
+                            <button style="flex: 1; padding: 10px; background: var(--bg-inverted); color: var(--text-inverted); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'" onclick="openClubChat('Developers Club')"><i class="fa-regular fa-comments"></i> Chat</button>
                         </div>
                     </div>
                 </div>
@@ -1507,7 +1534,7 @@
                         
                         <div style="display: flex; gap: 10px;">
                             <button style="flex: 1; padding: 10px; background: rgba(5, 205, 153, 0.1); color: var(--success-color); border: 1px solid var(--success-color); border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-check"></i> Joined</button>
-                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Rhythm & Beats')"><i class="fa-regular fa-comments"></i> Chat</button>
+                            <button style="flex: 1; padding: 10px; background: var(--bg-inverted); color: var(--text-inverted); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'" onclick="openClubChat('Rhythm & Beats')"><i class="fa-regular fa-comments"></i> Chat</button>
                         </div>
                     </div>
                 </div>
@@ -1526,7 +1553,7 @@
                         
                         <div style="display: flex; gap: 10px;">
                             <button style="flex: 1; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Join Club</button>
-                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Aperture Society')"><i class="fa-regular fa-comments"></i> Chat</button>
+                            <button style="flex: 1; padding: 10px; background: var(--bg-inverted); color: var(--text-inverted); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'" onclick="openClubChat('Aperture Society')"><i class="fa-regular fa-comments"></i> Chat</button>
                         </div>
                     </div>
                 </div>
@@ -1545,7 +1572,7 @@
                         
                         <div style="display: flex; gap: 10px;">
                             <button style="flex: 1; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Join Club</button>
-                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Sports Committee')"><i class="fa-regular fa-comments"></i> Chat</button>
+                            <button style="flex: 1; padding: 10px; background: var(--bg-inverted); color: var(--text-inverted); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'" onclick="openClubChat('Sports Committee')"><i class="fa-regular fa-comments"></i> Chat</button>
                         </div>
                     </div>
                 </div>
@@ -1564,7 +1591,7 @@
                         
                         <div style="display: flex; gap: 10px;">
                             <button style="flex: 1; padding: 10px; background: var(--accent-tint); color: var(--accent-color); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Join Club</button>
-                            <button style="flex: 1; padding: 10px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'" onclick="openClubChat('Theatrics Club')"><i class="fa-regular fa-comments"></i> Chat</button>
+                            <button style="flex: 1; padding: 10px; background: var(--bg-inverted); color: var(--text-inverted); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'" onclick="openClubChat('Theatrics Club')"><i class="fa-regular fa-comments"></i> Chat</button>
                         </div>
                     </div>
                 </div>
@@ -1595,7 +1622,7 @@
                     <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; min-height: 40px;">Find your way around the campus, including hostels, academic blocks, cafeteria, and sports grounds.</p>
 
                     <a href="https://www.google.co.in/maps/place/Graphic+Era+Hill+University+-+Bhimtal+Campus/@29.3747451,79.5289199,672m/data=!3m1!1e3!4m6!3m5!1s0x39a0987622d2a7f3:0x8a1cf97c55e9e156!8m2!3d29.375376!4d79.5308465!16s%2Fg%2F119vbxvyj!5m2!1e2!1e4?entry=ttu&g_ep=EgoyMDI2MDQyNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" style="text-decoration: none;">
-                        <button style="width: 100%; padding: 12px; background: var(--text-primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open in Google Maps</button>
+                        <button style="width: 100%; padding: 12px; background: var(--bg-inverted); color: var(--text-inverted); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open in Google Maps</button>
                     </a>
                 </div>
 
@@ -1669,9 +1696,9 @@
                 </div>
 
                 <!-- Google Form Embed -->
-                <div class="dashboard-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #eee;">
-                    <div style="padding: 15px 20px; background: #fff; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-weight: 600; font-size: 14px; color: #555;"><i class="fa-brands fa-google" style="color: #4285F4; margin-right: 5px;"></i> Official Feedback Form</span>
+                <div class="dashboard-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--border-color);">
+                    <div style="padding: 15px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 600; font-size: 14px; color: var(--text-secondary);"><i class="fa-brands fa-google" style="color: #4285F4; margin-right: 5px;"></i> Official Feedback Form</span>
                         <a href="https://forms.gle/AMRDgHMX66c2yWr7A" target="_blank" style="text-decoration: none; font-size: 12px; color: var(--accent-color); font-weight: 600; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; background: var(--accent-tint); transition: 0.2s;" onmouseover="this.style.background='var(--accent-color)'; this.style.color='white'" onmouseout="this.style.background='var(--accent-tint)'; this.style.color='var(--accent-color)'">Open in new tab <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
                     </div>
                     <!-- Embedded Google Form -->
@@ -1687,11 +1714,11 @@
 
 
     <!-- ===== HELP & SUPPORT MODAL ===== -->
-    <div id="helpModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1100; backdrop-filter:blur(5px); justify-content:center; align-items:center;">
-        <div style="background:#F0F2F5; width:95%; max-width:900px; height:90vh; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,0.3); animation:slideDown 0.3s ease-out;">
+    <div id="helpModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background: var(--modal-backdrop); z-index:1100; backdrop-filter:blur(5px); justify-content:center; align-items:center;">
+        <div style="background: var(--bg-body); width:95%; max-width:900px; height:90vh; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,0.3); animation:slideDown 0.3s ease-out;">
 
             <!-- Header -->
-            <div style="background:white; padding:20px 30px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #eee; flex-shrink:0;">
+            <div style="background: var(--bg-card); padding:20px 30px; display:flex; align-items:center; justify-content:space-between; border-bottom: 1px solid var(--border-color); flex-shrink:0;">
                 <div style="display:flex; align-items:center; gap:12px;">
                     <div style="width:40px;height:40px;background:#EEF2FF;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6366F1;font-size:18px;"><i class="fa-solid fa-circle-question"></i></div>
                     <div><div style="font-size:18px;font-weight:700;color:var(--text-primary);">Help &amp; Support</div><div style="font-size:12px;color:var(--text-secondary);">Find answers, contact support, or explore resources.</div></div>
@@ -1703,24 +1730,24 @@
             <div style="flex:1; overflow-y:auto; padding:25px; display:flex; flex-direction:column; gap:20px;">
 
                 <!-- Search Bar -->
-                <div style="background:white; border-radius:16px; padding:20px 25px; box-shadow:0 2px 8px rgba(0,0,0,0.05); display:flex; align-items:center; gap:12px;">
+                <div style="background: var(--bg-card); border-radius:16px; padding:20px 25px; box-shadow:0 2px 8px rgba(0,0,0,0.05); display:flex; align-items:center; gap:12px;">
                     <i class="fa-solid fa-magnifying-glass" style="color:#6366F1; font-size:18px;"></i>
-                    <input type="text" placeholder="Search for help topics, FAQs, tutorials..." style="flex:1; border:none; outline:none; font-size:15px; color:var(--text-primary); background:transparent;" id="helpSearchInput" oninput="filterHelpFAQs(this.value)">
+                    <input type="text" placeholder="Search for help topics, FAQs, tutorials..." style="background: var(--input-bg); color: var(--text-primary); flex:1; border:none; outline:none; font-size:15px; color:var(--text-primary); background:transparent;" id="helpSearchInput" oninput="filterHelpFAQs(this.value)">
                 </div>
 
                 <!-- Quick Help Cards -->
                 <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:15px;">
-                    <div onclick="showHelpTab('faq')" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;text-align:center;border:2px solid transparent;" onmouseover="this.style.borderColor='#6366F1';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                    <div onclick="showHelpTab('faq')" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;text-align:center;border:2px solid transparent;" onmouseover="this.style.borderColor='#6366F1';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                         <div style="width:48px;height:48px;background:#EEF2FF;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#6366F1;font-size:22px;margin:0 auto 12px;"><i class="fa-solid fa-circle-question"></i></div>
                         <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">FAQs</div>
                         <div style="font-size:12px;color:var(--text-secondary);">Browse common questions</div>
                     </div>
-                    <div onclick="showHelpTab('contact')" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;text-align:center;border:2px solid transparent;" onmouseover="this.style.borderColor='#10B981';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                    <div onclick="showHelpTab('contact')" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;text-align:center;border:2px solid transparent;" onmouseover="this.style.borderColor='#10B981';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                         <div style="width:48px;height:48px;background:#ECFDF5;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#10B981;font-size:22px;margin:0 auto 12px;"><i class="fa-solid fa-headset"></i></div>
                         <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">Contact Support</div>
                         <div style="font-size:12px;color:var(--text-secondary);">Reach our help team</div>
                     </div>
-                    <div onclick="showHelpTab('resources')" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;text-align:center;border:2px solid transparent;" onmouseover="this.style.borderColor='#F59E0B';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                    <div onclick="showHelpTab('resources')" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;text-align:center;border:2px solid transparent;" onmouseover="this.style.borderColor='#F59E0B';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                         <div style="width:48px;height:48px;background:#FFFBEB;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#F59E0B;font-size:22px;margin:0 auto 12px;"><i class="fa-solid fa-book-open"></i></div>
                         <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">Resources</div>
                         <div style="font-size:12px;color:var(--text-secondary);">Guides &amp; tutorials</div>
@@ -1730,30 +1757,30 @@
                 <!-- Tab Content -->
                 <!-- FAQ TAB -->
                 <div id="htab-faq">
-                    <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                    <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
                         <h3 style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:20px;"><i class="fa-solid fa-circle-question" style="color:#6366F1;margin-right:8px;"></i>Frequently Asked Questions</h3>
                         <div id="faqList" style="display:flex;flex-direction:column;gap:10px;">
-                            <div class="faq-item" style="border:1px solid #eee;border-radius:12px;overflow:hidden;">
+                            <div class="faq-item" style="border: 1px solid var(--border-color);border-radius:12px;overflow:hidden;">
                                 <div onclick="toggleFAQ(this)" style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-primary);" onmouseover="this.style.background='#f8f9fc'" onmouseout="this.style.background='white'">How do I reset my password? <i class="fa-solid fa-chevron-down" style="color:var(--text-secondary);transition:0.3s;"></i></div>
                                 <div style="display:none;padding:0 20px 16px;font-size:13px;color:var(--text-secondary);line-height:1.7;">Go to <b>Settings &amp; Privacy → Security → Change Password</b>. Enter your current password, then set a new one. If you've forgotten your password, contact the IT helpdesk at <a href="mailto:helpdesk@gehu.ac.in" style="color:#6366F1;">helpdesk@gehu.ac.in</a>.</div>
                             </div>
-                            <div class="faq-item" style="border:1px solid #eee;border-radius:12px;overflow:hidden;">
+                            <div class="faq-item" style="border: 1px solid var(--border-color);border-radius:12px;overflow:hidden;">
                                 <div onclick="toggleFAQ(this)" style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-primary);" onmouseover="this.style.background='#f8f9fc'" onmouseout="this.style.background='white'">How do I update my profile picture? <i class="fa-solid fa-chevron-down" style="color:var(--text-secondary);transition:0.3s;"></i></div>
                                 <div style="display:none;padding:0 20px 16px;font-size:13px;color:var(--text-secondary);line-height:1.7;">Click on your profile icon at the top right → <b>Edit Profile</b>. From there you can upload or change your profile photo. Supported formats: JPG, PNG (max 2MB).</div>
                             </div>
-                            <div class="faq-item" style="border:1px solid #eee;border-radius:12px;overflow:hidden;">
+                            <div class="faq-item" style="border: 1px solid var(--border-color);border-radius:12px;overflow:hidden;">
                                 <div onclick="toggleFAQ(this)" style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-primary);" onmouseover="this.style.background='#f8f9fc'" onmouseout="this.style.background='white'">I can't find my timetable. What should I do? <i class="fa-solid fa-chevron-down" style="color:var(--text-secondary);transition:0.3s;"></i></div>
                                 <div style="display:none;padding:0 20px 16px;font-size:13px;color:var(--text-secondary);line-height:1.7;">Your timetable is visible on the Dashboard homepage. If it appears empty, your admin may not have uploaded it yet. Contact your section coordinator or check back later.</div>
                             </div>
-                            <div class="faq-item" style="border:1px solid #eee;border-radius:12px;overflow:hidden;">
+                            <div class="faq-item" style="border: 1px solid var(--border-color);border-radius:12px;overflow:hidden;">
                                 <div onclick="toggleFAQ(this)" style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-primary);" onmouseover="this.style.background='#f8f9fc'" onmouseout="this.style.background='white'">How do I report a lost item? <i class="fa-solid fa-chevron-down" style="color:var(--text-secondary);transition:0.3s;"></i></div>
                                 <div style="display:none;padding:0 20px 16px;font-size:13px;color:var(--text-secondary);line-height:1.7;">Go to <b>Lost &amp; Found</b> section from the sidebar. Click <b>"Report Lost Item"</b>, fill in the details and upload a photo. Other students will be able to claim or mark it as found.</div>
                             </div>
-                            <div class="faq-item" style="border:1px solid #eee;border-radius:12px;overflow:hidden;">
+                            <div class="faq-item" style="border: 1px solid var(--border-color);border-radius:12px;overflow:hidden;">
                                 <div onclick="toggleFAQ(this)" style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-primary);" onmouseover="this.style.background='#f8f9fc'" onmouseout="this.style.background='white'">How do I join a campus club? <i class="fa-solid fa-chevron-down" style="color:var(--text-secondary);transition:0.3s;"></i></div>
                                 <div style="display:none;padding:0 20px 16px;font-size:13px;color:var(--text-secondary);line-height:1.7;">Navigate to the <b>Clubs</b> section. Browse available clubs and click the <b>Join</b> button. Your membership request will be submitted and you'll be notified once approved.</div>
                             </div>
-                            <div class="faq-item" style="border:1px solid #eee;border-radius:12px;overflow:hidden;">
+                            <div class="faq-item" style="border: 1px solid var(--border-color);border-radius:12px;overflow:hidden;">
                                 <div onclick="toggleFAQ(this)" style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-primary);" onmouseover="this.style.background='#f8f9fc'" onmouseout="this.style.background='white'">My attendance data looks incorrect. Who do I contact? <i class="fa-solid fa-chevron-down" style="color:var(--text-secondary);transition:0.3s;"></i></div>
                                 <div style="display:none;padding:0 20px 16px;font-size:13px;color:var(--text-secondary);line-height:1.7;">Attendance is updated by your faculty. Please contact your subject teacher first. For persistent issues, email the examination cell at <a href="mailto:exam@gehu.ac.in" style="color:#6366F1;">exam@gehu.ac.in</a>.</div>
                             </div>
@@ -1764,13 +1791,13 @@
                 <!-- CONTACT TAB -->
                 <div id="htab-contact" style="display:none;">
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px;">
-                        <div style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
                             <div style="width:44px;height:44px;background:#EEF2FF;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#6366F1;font-size:20px;margin-bottom:14px;"><i class="fa-solid fa-envelope"></i></div>
                             <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:5px;">Email Support</div>
                             <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Get a response within 24 hours on working days.</div>
                             <a href="mailto:helpdesk@gehu.ac.in" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:#EEF2FF;color:#6366F1;border-radius:20px;font-weight:600;font-size:13px;text-decoration:none;">helpdesk@gehu.ac.in <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;"></i></a>
                         </div>
-                        <div style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
                             <div style="width:44px;height:44px;background:#ECFDF5;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#10B981;font-size:20px;margin-bottom:14px;"><i class="fa-solid fa-phone"></i></div>
                             <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:5px;">Phone Support</div>
                             <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Available Mon–Sat, 9:00 AM – 5:00 PM.</div>
@@ -1779,23 +1806,23 @@
                     </div>
 
                     <!-- Raise a Ticket Form -->
-                    <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                    <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
                         <h3 style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:5px;"><i class="fa-solid fa-ticket" style="color:#6366F1;margin-right:8px;"></i>Raise a Support Ticket</h3>
                         <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Can't find what you need? Submit a ticket and our team will get back to you.</p>
                         <form onsubmit="event.preventDefault(); document.getElementById('helpTicketSuccess').style.display='flex'; this.style.display='none';">
                             <div style="margin-bottom:14px;">
                                 <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Category</label>
-                                <select style="width:100%;padding:12px 16px;border:1px solid #eee;border-radius:12px;font-size:14px;outline:none;color:var(--text-primary);appearance:auto;">
+                                <select style="width:100%;padding:12px 16px;border: 1px solid var(--border-color);border-radius:12px;font-size:14px;outline:none;color:var(--text-primary);appearance:auto;">
                                     <option>Technical Issue</option><option>Account Problem</option><option>Academic Query</option><option>Fee / Finance</option><option>Hostel</option><option>Other</option>
                                 </select>
                             </div>
                             <div style="margin-bottom:14px;">
                                 <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Subject</label>
-                                <input type="text" placeholder="Brief description of your issue" required style="width:100%;padding:12px 16px;border:1px solid #eee;border-radius:12px;font-size:14px;outline:none;" onfocus="this.style.borderColor='#6366F1'" onblur="this.style.borderColor='#eee'">
+                                <input type="text" placeholder="Brief description of your issue" required style="background: var(--input-bg); color: var(--text-primary); width:100%;padding:12px 16px;border: 1px solid var(--border-color);border-radius:12px;font-size:14px;outline:none;" onfocus="this.style.borderColor='#6366F1'" onblur="this.style.borderColor='var(--border-color)'">
                             </div>
                             <div style="margin-bottom:20px;">
                                 <label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Description</label>
-                                <textarea rows="4" placeholder="Describe your issue in detail..." style="width:100%;padding:12px 16px;border:1px solid #eee;border-radius:12px;font-size:14px;outline:none;resize:vertical;font-family:inherit;" onfocus="this.style.borderColor='#6366F1'" onblur="this.style.borderColor='#eee'"></textarea>
+                                <textarea rows="4" placeholder="Describe your issue in detail..." style="width:100%;padding:12px 16px;border: 1px solid var(--border-color);border-radius:12px;font-size:14px;outline:none;resize:vertical;font-family:inherit;" onfocus="this.style.borderColor='#6366F1'" onblur="this.style.borderColor='var(--border-color)'"></textarea>
                             </div>
                             <button type="submit" style="padding:12px 30px;background:linear-gradient(135deg,#6366F1,#8B5CF6);color:white;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-size:14px;box-shadow:0 4px 15px rgba(99,102,241,0.35);">Submit Ticket</button>
                         </form>
@@ -1810,27 +1837,27 @@
                 <!-- RESOURCES TAB -->
                 <div id="htab-resources" style="display:none;">
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
-                        <a href="https://gehu.ac.in/bhimtal/campus-tour/" target="_blank" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#F59E0B';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                        <a href="https://gehu.ac.in/bhimtal/campus-tour/" target="_blank" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#F59E0B';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                             <div style="width:44px;height:44px;background:#FFFBEB;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#F59E0B;font-size:20px;flex-shrink:0;"><i class="fa-solid fa-building-columns"></i></div>
                             <div><div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">Virtual Campus Tour</div><div style="font-size:12px;color:var(--text-secondary);">Explore the Bhimtal campus interactively.</div></div>
                         </a>
-                        <a href="https://gehu.ac.in" target="_blank" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#6366F1';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                        <a href="https://gehu.ac.in" target="_blank" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#6366F1';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                             <div style="width:44px;height:44px;background:#EEF2FF;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#6366F1;font-size:20px;flex-shrink:0;"><i class="fa-solid fa-globe"></i></div>
                             <div><div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">GEHU Official Website</div><div style="font-size:12px;color:var(--text-secondary);">Access notices, results and university news.</div></div>
                         </a>
-                        <div onclick="alert('Student Handbook PDF download coming soon!')" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;cursor:pointer;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#10B981';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                        <div onclick="alert('Student Handbook PDF download coming soon!')" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;cursor:pointer;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#10B981';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                             <div style="width:44px;height:44px;background:#ECFDF5;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#10B981;font-size:20px;flex-shrink:0;"><i class="fa-solid fa-file-pdf"></i></div>
                             <div><div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">Student Handbook</div><div style="font-size:12px;color:var(--text-secondary);">Rules, regulations and academic guidelines.</div></div>
                         </div>
-                        <div onclick="alert('Video tutorials coming soon!')" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#EF4444';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                        <div onclick="alert('Video tutorials coming soon!')" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#EF4444';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                             <div style="width:44px;height:44px;background:#FEF2F2;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#EF4444;font-size:20px;flex-shrink:0;"><i class="fa-brands fa-youtube"></i></div>
                             <div><div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">Video Tutorials</div><div style="font-size:12px;color:var(--text-secondary);">Step-by-step portal usage guides.</div></div>
                         </div>
-                        <div onclick="showHelpTab('contact')" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#8B5CF6';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                        <div onclick="showHelpTab('contact')" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#8B5CF6';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                             <div style="width:44px;height:44px;background:#F5F3FF;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8B5CF6;font-size:20px;flex-shrink:0;"><i class="fa-solid fa-headset"></i></div>
                             <div><div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">IT Helpdesk</div><div style="font-size:12px;color:var(--text-secondary);">Portal access, login and technical issues.</div></div>
                         </div>
-                        <a href="https://www.google.co.in/maps/place/Graphic+Era+Hill+University+-+Bhimtal+Campus/@29.3747451,79.5289199,672m" target="_blank" style="background:white;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#3B82F6';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
+                        <a href="https://www.google.co.in/maps/place/Graphic+Era+Hill+University+-+Bhimtal+Campus/@29.3747451,79.5289199,672m" target="_blank" style="background: var(--bg-card);border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;transition:0.2s;display:flex;align-items:flex-start;gap:15px;border:1px solid transparent;" onmouseover="this.style.borderColor='#3B82F6';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='translateY(0)'">
                             <div style="width:44px;height:44px;background:#EFF6FF;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#3B82F6;font-size:20px;flex-shrink:0;"><i class="fa-solid fa-map-location-dot"></i></div>
                             <div><div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-bottom:4px;">Campus Map</div><div style="font-size:12px;color:var(--text-secondary);">Directions to GEHU Bhimtal campus.</div></div>
                         </a>
@@ -1844,11 +1871,11 @@
 
     <!-- ===== SETTINGS & PRIVACY MODAL ===== -->
 
-    <div id="settingsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1100; backdrop-filter:blur(5px); justify-content:center; align-items:center; animation: fadeIn 0.2s ease;">
-        <div style="background:#F0F2F5; width:95%; max-width:1000px; height:90vh; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideDown 0.3s ease-out;">
+    <div id="settingsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background: var(--modal-backdrop); z-index:1100; backdrop-filter:blur(5px); justify-content:center; align-items:center; animation: fadeIn 0.2s ease;">
+        <div style="background: var(--bg-body); width:95%; max-width:1000px; height:90vh; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideDown 0.3s ease-out;">
 
             <!-- Modal Header -->
-            <div style="background:white; padding:20px 30px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #eee; flex-shrink:0;">
+            <div style="background: var(--bg-card); padding:20px 30px; display:flex; align-items:center; justify-content:space-between; border-bottom: 1px solid var(--border-color); flex-shrink:0;">
                 <div style="display:flex; align-items:center; gap:12px;">
                     <div style="width:40px;height:40px;background:var(--accent-tint);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--accent-color);font-size:18px;"><i class="fa-solid fa-gear"></i></div>
                     <div>
@@ -1863,7 +1890,7 @@
             <div style="display:flex; flex:1; overflow:hidden;">
 
                 <!-- Left Nav -->
-                <div style="width:220px; background:white; padding:15px; border-right:1px solid #eee; flex-shrink:0; overflow-y:auto;">
+                <div style="width:220px; background: var(--bg-card); padding:15px; border-right: 1px solid var(--border-color); flex-shrink:0; overflow-y:auto;">
                     <a onclick="showSettingsTab('appearance')" id="stab-appearance" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;background:var(--accent-tint);color:var(--accent-color);font-weight:600;font-size:14px;margin-bottom:4px;text-decoration:none;transition:0.2s;">
                         <i class="fa-solid fa-palette" style="width:18px;text-align:center;"></i> Appearance
                     </a>
@@ -1879,7 +1906,7 @@
                     <a onclick="showSettingsTab('account')" id="stab-account" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--text-secondary);font-weight:600;font-size:14px;margin-bottom:4px;text-decoration:none;transition:0.2s;" onmouseover="this.style.background='#f5f5f5'" onmouseout="if('stab-account'!==activeSettingsTab)this.style.background='transparent'">
                         <i class="fa-solid fa-circle-user" style="width:18px;text-align:center;"></i> Account
                     </a>
-                    <div style="border-top:1px solid #eee;margin:12px 0;"></div>
+                    <div style="border-top: 1px solid var(--border-color);margin:12px 0;"></div>
                     <a href="LogoutServlet" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;color:#EE5D50;font-weight:600;font-size:14px;text-decoration:none;transition:0.2s;" onmouseover="this.style.background='rgba(238,93,80,0.06)'" onmouseout="this.style.background='transparent'">
                         <i class="fa-solid fa-arrow-right-from-bracket" style="width:18px;text-align:center;"></i> Logout
                     </a>
@@ -1890,25 +1917,25 @@
 
                     <!-- APPEARANCE -->
                     <div id="spanel-appearance">
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:16px;">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:16px;">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:var(--text-primary);"><i class="fa-solid fa-moon" style="color:var(--accent-color);margin-right:8px;"></i>Theme</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Choose how the portal looks and feels.</p>
                             <div style="display:flex;gap:15px;flex-wrap:wrap;">
                                 <label style="flex:1;min-width:110px;padding:18px;border:2px solid var(--accent-color);border-radius:14px;cursor:pointer;text-align:center;background:var(--accent-tint);"><i class="fa-solid fa-sun" style="font-size:22px;color:var(--accent-color);margin-bottom:8px;display:block;"></i><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Light Mode</span><div style="margin-top:8px;"><input type="radio" name="themeMode" value="light" checked></div></label>
-                                <label style="flex:1;min-width:110px;padding:18px;border:2px solid #ddd;border-radius:14px;cursor:pointer;text-align:center;background:#fafafa;"><i class="fa-solid fa-moon" style="font-size:22px;color:#555;margin-bottom:8px;display:block;"></i><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Dark Mode</span><div style="margin-top:8px;"><input type="radio" name="themeMode" value="dark"></div></label>
-                                <label style="flex:1;min-width:110px;padding:18px;border:2px solid #ddd;border-radius:14px;cursor:pointer;text-align:center;background:#fafafa;"><i class="fa-solid fa-circle-half-stroke" style="font-size:22px;color:#888;margin-bottom:8px;display:block;"></i><span style="font-size:13px;font-weight:600;color:var(--text-primary);">System</span><div style="margin-top:8px;"><input type="radio" name="themeMode" value="system"></div></label>
+                                <label style="flex:1;min-width:110px;padding:18px;border: 2px solid var(--border-color);border-radius:14px;cursor:pointer;text-align:center;background: var(--hover-bg);"><i class="fa-solid fa-moon" style="font-size:22px;color: var(--text-secondary);margin-bottom:8px;display:block;"></i><span style="font-size:13px;font-weight:600;color:var(--text-primary);">Dark Mode</span><div style="margin-top:8px;"><input type="radio" name="themeMode" value="dark"></div></label>
+                                <label style="flex:1;min-width:110px;padding:18px;border: 2px solid var(--border-color);border-radius:14px;cursor:pointer;text-align:center;background: var(--hover-bg);"><i class="fa-solid fa-circle-half-stroke" style="font-size:22px;color:#888;margin-bottom:8px;display:block;"></i><span style="font-size:13px;font-weight:600;color:var(--text-primary);">System</span><div style="margin-top:8px;"><input type="radio" name="themeMode" value="system"></div></label>
                             </div>
                         </div>
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:var(--text-primary);"><i class="fa-solid fa-text-height" style="color:var(--accent-color);margin-right:8px;"></i>Font Size</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Adjust the text size for better readability.</p>
-                            <div style="display:flex;align-items:center;gap:15px;"><span style="font-size:12px;font-weight:600;color:var(--text-secondary);">A</span><input type="range" min="12" max="18" value="14" oninput="document.body.style.fontSize=this.value+'px'; document.getElementById('fontSizeLabel').innerText=this.value+'px'" style="flex:1;accent-color:var(--accent-color);"><span style="font-size:18px;font-weight:600;color:var(--text-secondary);">A</span><span id="fontSizeLabel" style="font-size:13px;font-weight:600;background:var(--accent-tint);color:var(--accent-color);padding:4px 10px;border-radius:8px;min-width:45px;text-align:center;">14px</span></div>
+                            <div style="display:flex;align-items:center;gap:15px;"><span style="font-size:12px;font-weight:600;color:var(--text-secondary);">A</span><input type="range" min="12" max="18" value="14" oninput="document.body.style.fontSize=this.value+'px'; document.getElementById('fontSizeLabel').innerText=this.value+'px'" style="background: var(--input-bg); color: var(--text-primary); flex:1;accent-color:var(--accent-color);"><span style="font-size:18px;font-weight:600;color:var(--text-secondary);">A</span><span id="fontSizeLabel" style="font-size:13px;font-weight:600;background:var(--accent-tint);color:var(--accent-color);padding:4px 10px;border-radius:8px;min-width:45px;text-align:center;">14px</span></div>
                         </div>
                     </div>
 
                     <!-- NOTIFICATIONS -->
                     <div id="spanel-notifications" style="display:none;">
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:var(--text-primary);"><i class="fa-solid fa-bell" style="color:var(--accent-color);margin-right:8px;"></i>Notification Preferences</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Manage what alerts you want to receive on the portal.</p>
                             <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #f0f0f0;"><div><div style="font-size:14px;font-weight:600;color:var(--text-primary);">Announcement Alerts</div><div style="font-size:12px;color:var(--text-secondary);">Get notified when new announcements are posted.</div></div><label class="settings-toggle"><input type="checkbox" checked><span class="settings-slider"></span></label></div>
@@ -1921,14 +1948,14 @@
 
                     <!-- PRIVACY -->
                     <div id="spanel-privacy" style="display:none;">
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:16px;">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:16px;">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:var(--text-primary);"><i class="fa-solid fa-eye" style="color:var(--accent-color);margin-right:8px;"></i>Profile Visibility</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Control what other students can see on your profile.</p>
                             <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #f0f0f0;"><div><div style="font-size:14px;font-weight:600;color:var(--text-primary);">Show my Profile Picture</div><div style="font-size:12px;color:var(--text-secondary);">Others can see your profile photo.</div></div><label class="settings-toggle"><input type="checkbox" checked><span class="settings-slider"></span></label></div>
                             <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #f0f0f0;"><div><div style="font-size:14px;font-weight:600;color:var(--text-primary);">Show my Section &amp; Year</div><div style="font-size:12px;color:var(--text-secondary);">Others can see which section and year you're in.</div></div><label class="settings-toggle"><input type="checkbox" checked><span class="settings-slider"></span></label></div>
                             <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;"><div><div style="font-size:14px;font-weight:600;color:var(--text-primary);">Show my Club Memberships</div><div style="font-size:12px;color:var(--text-secondary);">Others can see which clubs you have joined.</div></div><label class="settings-toggle"><input type="checkbox"><span class="settings-slider"></span></label></div>
                         </div>
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:var(--text-primary);"><i class="fa-solid fa-shield-halved" style="color:var(--accent-color);margin-right:8px;"></i>Data &amp; Activity</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Manage how your activity data is used.</p>
                             <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #f0f0f0;"><div><div style="font-size:14px;font-weight:600;color:var(--text-primary);">Personalised Suggestions</div><div style="font-size:12px;color:var(--text-secondary);">Allow the portal to suggest resources based on your activity.</div></div><label class="settings-toggle"><input type="checkbox" checked><span class="settings-slider"></span></label></div>
@@ -1938,17 +1965,17 @@
 
                     <!-- SECURITY -->
                     <div id="spanel-security" style="display:none;">
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:16px;">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:16px;">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:var(--text-primary);"><i class="fa-solid fa-lock" style="color:var(--accent-color);margin-right:8px;"></i>Change Password</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Use a strong, unique password to protect your account.</p>
                             <form onsubmit="event.preventDefault(); alert('Password change request submitted. Feature coming soon!');">
-                                <div style="margin-bottom:14px;"><label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Current Password</label><input type="password" placeholder="Enter current password" style="width:100%;padding:12px 16px;border:1px solid #eee;border-radius:12px;font-size:14px;outline:none;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#eee'"></div>
-                                <div style="margin-bottom:14px;"><label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">New Password</label><input type="password" placeholder="Enter new password" style="width:100%;padding:12px 16px;border:1px solid #eee;border-radius:12px;font-size:14px;outline:none;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#eee'"></div>
-                                <div style="margin-bottom:20px;"><label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Confirm New Password</label><input type="password" placeholder="Re-enter new password" style="width:100%;padding:12px 16px;border:1px solid #eee;border-radius:12px;font-size:14px;outline:none;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='#eee'"></div>
+                                <div style="margin-bottom:14px;"><label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Current Password</label><input type="password" placeholder="Enter current password" style="background: var(--input-bg); color: var(--text-primary); width:100%;padding:12px 16px;border: 1px solid var(--border-color);border-radius:12px;font-size:14px;outline:none;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='var(--border-color)'"></div>
+                                <div style="margin-bottom:14px;"><label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">New Password</label><input type="password" placeholder="Enter new password" style="background: var(--input-bg); color: var(--text-primary); width:100%;padding:12px 16px;border: 1px solid var(--border-color);border-radius:12px;font-size:14px;outline:none;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='var(--border-color)'"></div>
+                                <div style="margin-bottom:20px;"><label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Confirm New Password</label><input type="password" placeholder="Re-enter new password" style="background: var(--input-bg); color: var(--text-primary); width:100%;padding:12px 16px;border: 1px solid var(--border-color);border-radius:12px;font-size:14px;outline:none;" onfocus="this.style.borderColor='var(--accent-color)'" onblur="this.style.borderColor='var(--border-color)'"></div>
                                 <button type="submit" style="padding:12px 30px;background:var(--accent-gradient);color:white;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-size:14px;box-shadow:0 4px 15px rgba(211,47,47,0.3);">Update Password</button>
                             </form>
                         </div>
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:var(--text-primary);"><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-color);margin-right:8px;"></i>Active Sessions</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Review all devices currently logged into your account.</p>
                             <div style="display:flex;flex-direction:column;gap:12px;">
@@ -1960,16 +1987,16 @@
 
                     <!-- ACCOUNT -->
                     <div id="spanel-account" style="display:none;">
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:16px;">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);margin-bottom:16px;">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:var(--text-primary);"><i class="fa-solid fa-download" style="color:var(--accent-color);margin-right:8px;"></i>Download My Data</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Request a copy of all your academic and personal data stored on this portal.</p>
-                            <button onclick="alert('Your data export request has been submitted. You will receive a download link within 24 hours.')" style="padding:12px 25px;background:var(--text-primary);color:white;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--text-primary)'"><i class="fa-solid fa-file-export"></i> Request Data Export</button>
+                            <button onclick="alert('Your data export request has been submitted. You will receive a download link within 24 hours.')" style="padding:12px 25px;background:var(--text-primary);color:white;border:none;border-radius:20px;font-weight:600;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:8px;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='var(--bg-inverted)'"><i class="fa-solid fa-file-export"></i> Request Data Export</button>
                         </div>
-                        <div style="background:white;border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);border-left:4px solid #EE5D50;">
+                        <div style="background: var(--bg-card);border-radius:16px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.05);border-left:4px solid #EE5D50;">
                             <h3 style="font-size:16px;font-weight:700;margin-bottom:5px;color:#EE5D50;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:8px;"></i>Danger Zone</h3>
                             <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">These actions are permanent and cannot be undone. Please proceed with caution.</p>
                             <div style="display:flex;flex-direction:column;gap:12px;">
-                                <div style="display:flex;align-items:center;justify-content:space-between;padding:15px;background:#FFF5F5;border-radius:12px;border:1px solid #FFCDD2;"><div><div style="font-size:14px;font-weight:600;color:var(--text-primary);">Deactivate Account</div><div style="font-size:12px;color:var(--text-secondary);">Temporarily disable your account. You can reactivate anytime.</div></div><button onclick="if(confirm('Are you sure you want to deactivate your account?')) alert('Request sent to admin for review.')" style="padding:9px 18px;background:white;color:#EE5D50;border:1.5px solid #EE5D50;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;">Deactivate</button></div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;padding:15px;background:#FFF5F5;border-radius:12px;border:1px solid #FFCDD2;"><div><div style="font-size:14px;font-weight:600;color:var(--text-primary);">Deactivate Account</div><div style="font-size:12px;color:var(--text-secondary);">Temporarily disable your account. You can reactivate anytime.</div></div><button onclick="if(confirm('Are you sure you want to deactivate your account?')) alert('Request sent to admin for review.')" style="padding:9px 18px;background: var(--bg-card);color:#EE5D50;border:1.5px solid #EE5D50;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;">Deactivate</button></div>
                                 <div style="display:flex;align-items:center;justify-content:space-between;padding:15px;background:#FFF5F5;border-radius:12px;border:1px solid #FFCDD2;"><div><div style="font-size:14px;font-weight:600;color:#EE5D50;">Delete Account</div><div style="font-size:12px;color:var(--text-secondary);">Permanently delete your account and all associated data.</div></div><button onclick="if(confirm('This is permanent! All your data will be deleted. Are you absolutely sure?')) alert('Request submitted. Admin will verify and process within 72 hours.')" style="padding:9px 18px;background:#EE5D50;color:white;border:none;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;">Delete</button></div>
                             </div>
                         </div>
@@ -1990,7 +2017,7 @@
             <div style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
             <%
                 if("Sunday".equalsIgnoreCase(currentDay) || isHolidayToday) {
-                    out.println("<div style='text-align:center; padding: 20px; color: #555;'>Holiday!</div>");
+                    out.println("<div style='text-align:center; padding: 20px; color: var(--text-secondary);'>Holiday!</div>");
                 } else if(todayClasses != null && !todayClasses.isEmpty()) {
                     for(Timetable cls : todayClasses) {
             %>
@@ -2002,7 +2029,7 @@
             <%
                     }
                 } else {
-                    out.println("<div style='text-align:center; padding: 20px; color: #555;'>No classes scheduled.</div>");
+                    out.println("<div style='text-align:center; padding: 20px; color: var(--text-secondary);'>No classes scheduled.</div>");
                 }
             %>
             </div>
@@ -2021,9 +2048,9 @@
             <i class="fa-solid fa-xmark modal-close" onclick="closePwdModal()"></i>
             <div class="modal-title" style="font-size:18px;">Change Password</div>
             <form action="ChangePasswordServlet" method="POST">
-                <input type="password" name="oldPwd" placeholder="Current Password" required style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
-                <input type="password" name="newPwd" placeholder="New Password" required style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
-                <input type="password" name="confirmPwd" placeholder="Confirm New Password" required style="width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 10px; border: 1px solid #ccc;">
+                <input type="password" name="oldPwd" placeholder="Current Password" required style="background: var(--input-bg); color: var(--text-primary); width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <input type="password" name="newPwd" placeholder="New Password" required style="background: var(--input-bg); color: var(--text-primary); width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <input type="password" name="confirmPwd" placeholder="Confirm New Password" required style="background: var(--input-bg); color: var(--text-primary); width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 10px; border: 1px solid #ccc;">
                 <button type="submit" class="btn-save" style="width:100%;">Update Password</button>
             </form>
         </div>
@@ -2033,7 +2060,7 @@
         <div class="modal-box" style="width: 90%; max-width: 800px; height: 85vh; display: flex; flex-direction: column;">
             <i class="fa-solid fa-xmark modal-close" onclick="closePdfViewer()"></i>
             <div class="modal-title" id="pdfViewerTitle" style="margin-bottom: 10px;">Document Viewer</div>
-            <iframe id="pdfIframe" src="" style="flex-grow: 1; width: 100%; border: none; border-radius: 12px; background: white;"></iframe>
+            <iframe id="pdfIframe" src="" style="flex-grow: 1; width: 100%; border: none; border-radius: 12px; background: var(--bg-card);"></iframe>
         </div>
     </div>
 
@@ -2089,8 +2116,8 @@
             <div class="modal-title" style="font-size:18px;">Add Personal Reminder</div>
             <form action="ReminderActionServlet" method="POST">
                 <input type="hidden" name="action" value="add">
-                <input type="text" name="title" placeholder="Reminder Title (e.g. Do Assignment)" required style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
-                <input type="text" name="deadline" placeholder="Deadline (e.g. Tomorrow, 5 PM)" required style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <input type="text" name="title" placeholder="Reminder Title (e.g. Do Assignment)" required style="background: var(--input-bg); color: var(--text-primary); width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
+                <input type="text" name="deadline" placeholder="Deadline (e.g. Tomorrow, 5 PM)" required style="background: var(--input-bg); color: var(--text-primary); width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ccc;">
                 <button type="submit" class="btn-save" style="width:100%;">Add Reminder</button>
             </form>
         </div>
@@ -2099,7 +2126,7 @@
     <div class="modal-overlay" id="clubChatModal" style="display:none; z-index: 9999;">
         <div class="modal-box" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 85vh; max-height: 650px; width: 95%; max-width: 450px;">
             <!-- Chat Header -->
-            <div style="background: var(--text-primary); color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="background: var(--bg-inverted); color: var(--text-inverted); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 15px;">
                     <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;"><i class="fa-solid fa-users"></i></div>
                     <div>
@@ -2112,14 +2139,14 @@
             
             <!-- Chat Body -->
             <div style="flex: 1; background: #e5ddd5; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; position: relative;">
-                <div style="align-self: center; background: rgba(0,0,0,0.1); padding: 5px 12px; border-radius: 12px; font-size: 11px; color: #555; font-weight: 600;">Today</div>
+                <div style="align-self: center; background: rgba(0,0,0,0.1); padding: 5px 12px; border-radius: 12px; font-size: 11px; color: var(--text-secondary); font-weight: 600;">Today</div>
                 
                 <!-- Message Left -->
                 <div style="display: flex; gap: 10px; max-width: 85%;">
                     <div style="width: 30px; height: 30px; background: #FF9800; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">AK</div>
                     <div style="display: flex; flex-direction: column;">
                         <div style="font-size: 11px; color: #444; font-weight: 600; margin-bottom: 2px;">Aman Kumar</div>
-                        <div style="background: white; padding: 10px 14px; border-radius: 0 15px 15px 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-size: 14px; color: var(--text-primary); line-height: 1.4;">Hey everyone! When is our next meeting?</div>
+                        <div style="background: var(--bg-card); padding: 10px 14px; border-radius: 0 15px 15px 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-size: 14px; color: var(--text-primary); line-height: 1.4;">Hey everyone! When is our next meeting?</div>
                         <div style="font-size: 10px; color: #888; margin-top: 4px; text-align: right;">10:30 AM</div>
                     </div>
                 </div>
@@ -2129,7 +2156,7 @@
                     <div style="width: 30px; height: 30px; background: #4CAF50; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">SJ</div>
                     <div style="display: flex; flex-direction: column;">
                         <div style="font-size: 11px; color: #444; font-weight: 600; margin-bottom: 2px;">Simranjeet</div>
-                        <div style="background: white; padding: 10px 14px; border-radius: 0 15px 15px 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-size: 14px; color: var(--text-primary); line-height: 1.4;">It's scheduled for Friday at 4 PM in Seminar Hall 2. We'll be discussing the upcoming fest! ðŸŽ‰</div>
+                        <div style="background: var(--bg-card); padding: 10px 14px; border-radius: 0 15px 15px 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-size: 14px; color: var(--text-primary); line-height: 1.4;">It's scheduled for Friday at 4 PM in Seminar Hall 2. We'll be discussing the upcoming fest! ðŸŽ‰</div>
                         <div style="font-size: 10px; color: #888; margin-top: 4px; text-align: right;">10:35 AM</div>
                     </div>
                 </div>
@@ -2145,9 +2172,9 @@
             
             <!-- Chat Input -->
             <div style="padding: 15px 20px; background: #f0f0f0; display: flex; align-items: center; gap: 15px;">
-                <i class="fa-solid fa-face-smile" style="color: #666; cursor: pointer; font-size: 22px;"></i>
-                <i class="fa-solid fa-paperclip" style="color: #666; cursor: pointer; font-size: 20px;"></i>
-                <input type="text" placeholder="Type a message..." style="flex: 1; border: none; border-radius: 20px; padding: 12px 18px; font-size: 14px; outline: none; background: white; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);">
+                <i class="fa-solid fa-face-smile" style="color: var(--text-secondary); cursor: pointer; font-size: 22px;"></i>
+                <i class="fa-solid fa-paperclip" style="color: var(--text-secondary); cursor: pointer; font-size: 20px;"></i>
+                <input type="text" placeholder="Type a message..." style="background: var(--input-bg); color: var(--text-primary); flex: 1; border: none; border-radius: 20px; padding: 12px 18px; font-size: 14px; outline: none; background: var(--bg-card); box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);">
                 <button style="width: 45px; height: 45px; border-radius: 50%; background: #00897B; color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: 0.2s;" onclick="alert('Message Sent!')"><i class="fa-solid fa-paper-plane" style="margin-right: 2px;"></i></button>
             </div>
         </div>
@@ -2475,7 +2502,7 @@
                         '<div style="font-size: 28px; margin-bottom: 10px; color: #ccc;"><i class="fa-solid fa-magnifying-glass-minus"></i></div>' +
                         '<div style="font-size: 15px; font-weight: 700; color: var(--text-primary);">No results found</div>' +
                         '<div style="font-size: 13px; margin-top: 6px;">We couldn\'t find anything matching "' + query + '".</div>' +
-                        '<div style="margin-top: 18px; font-size: 13px; padding-top: 15px; border-top: 1px solid #eee;">Need help? <a href="#" onclick="openHelpModal(); document.getElementById(\'globalSearchDropdown\').style.display=\'none\'; document.getElementById(\'globalSearchInput\').value=\'\';" style="color: var(--accent-color); font-weight: 600; text-decoration: none;">Visit IT Helpdesk</a></div>' +
+                        '<div style="margin-top: 18px; font-size: 13px; padding-top: 15px; border-top: 1px solid var(--border-color);">Need help? <a href="#" onclick="openHelpModal(); document.getElementById(\'globalSearchDropdown\').style.display=\'none\'; document.getElementById(\'globalSearchInput\').value=\'\';" style="color: var(--accent-color); font-weight: 600; text-decoration: none;">Visit IT Helpdesk</a></div>' +
                     '</div>';
             } else {
                 results.forEach(res => {
@@ -2518,7 +2545,49 @@
             if(urlParams.get('modal') === 'reminders') {
                 document.getElementById('remindersModal').style.display = 'flex';
             }
+
+            // --- THEME SWITCHER LOGIC ---
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else if (theme === 'light') {
+                    document.documentElement.removeAttribute('data-theme');
+                } else if (theme === 'system') {
+                    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                        document.documentElement.setAttribute('data-theme', 'dark');
+                    } else {
+                        document.documentElement.removeAttribute('data-theme');
+                    }
+                }
+            }
+
+            // Initial theme load
+            applyTheme(savedTheme);
+            const activeRadio = document.querySelector(`input[name="themeMode"][value="${savedTheme}"]`);
+            if(activeRadio) activeRadio.checked = true;
+
+            // Listen for theme changes
+            document.querySelectorAll('input[name="themeMode"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    applyTheme(this.value);
+                    localStorage.setItem('theme', this.value);
+                });
+            });
+
+            // Listen for system theme changes
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+                if(localStorage.getItem('theme') === 'system') {
+                    if(e.matches) document.documentElement.setAttribute('data-theme', 'dark');
+                    else document.documentElement.removeAttribute('data-theme');
+                }
+            });
         });
     </script>
 </body>
 </html>
+
+
+
+
